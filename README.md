@@ -27,6 +27,15 @@ The goal is to give one GitHub repository that explains:
 - [docs](./docs)
   Data/model registry, training flows, and annotation UI notes.
 
+Important supporting docs:
+
+- [Configuration](./docs/configuration.md)
+- [Training and Inference](./docs/training_and_inference.md)
+- [Annotation UI](./docs/annotation_ui.md)
+- [Data and Models](./docs/data_and_models.md)
+- [HF Publishing](./docs/hf_publish.md)
+- [Repo Checks](./docs/repo_checks.md)
+
 ## Quick start
 
 Install the common dependencies:
@@ -39,6 +48,12 @@ Install the training stack when you need SFT / DPO / GRPO:
 
 ```powershell
 python -m pip install -r requirements-train.txt
+```
+
+Optional environment setup:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
 ## Main workflows
@@ -71,6 +86,12 @@ python examples/openai_chat.py --base-url http://127.0.0.1:30000/v1
 
 ```powershell
 python scripts/annotation_app.py --data-root "path/to/your_extract_root" --port 7860
+```
+
+### Inspect an Extract snapshot
+
+```powershell
+python scripts/inspect_extract_snapshot.py --extract-root "path/to/your_extract_root"
 ```
 
 ## Data and models

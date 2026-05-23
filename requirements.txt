@@ -1,12 +1,13 @@
 aiohttp
 datasets
 gradio>=4.0.0
+huggingface_hub>=0.30.0
 loguru
 numpy
 openai>=1.0.0
 pandas
+python-dotenv
 requests
 tqdm
 transformers
 typer
-

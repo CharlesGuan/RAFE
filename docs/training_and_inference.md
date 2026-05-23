@@ -112,3 +112,7 @@ python scripts/batch_inference_sglang.py `
   --auditor_adapter artifacts/adapters/auditor `
   --out_root artifacts/pipeline_runs/miner_auditor
 ```
+
+## 10. Publish data or models to Hugging Face
+
+See [hf_publish.md](./hf_publish.md) for the upload helpers included in this repo.
