@@ -4,7 +4,7 @@
 
 ```powershell
 python scripts/build_sft_dataset.py `
-  --extract-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract" `
+  --extract-root "path/to/your_extract_root" `
   --output-dir artifacts/datasets/hf_cot_sft
 ```
 
@@ -21,8 +21,8 @@ python scripts/train_sft.py `
 
 ```powershell
 python scripts/build_dpo_dataset.py `
-  --extract-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract" `
-  --prices-root data/prices `
+  --extract-root "path/to/your_extract_root" `
+  --prices-root "path/to/your_prices_root" `
   --output-dir artifacts/datasets/hf_cot_dpo
 ```
 
@@ -107,9 +107,8 @@ python scripts/sglang_ttc.py `
 
 ```powershell
 python scripts/batch_inference_sglang.py `
-  --raw_root "E:\nlpas\paper verification\Paper Verify code data\My data\MDA_Raw" `
+  --raw_root "path/to/your_mda_raw_root" `
   --miner_adapter artifacts/adapters/miner `
   --auditor_adapter artifacts/adapters/auditor `
   --out_root artifacts/pipeline_runs/miner_auditor
 ```
-

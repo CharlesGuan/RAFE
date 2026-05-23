@@ -46,8 +46,8 @@ python -m pip install -r requirements-train.txt
 ### Build training datasets
 
 ```powershell
-python scripts/build_sft_dataset.py --extract-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract"
-python scripts/build_dpo_dataset.py --extract-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract" --prices-root data/prices
+python scripts/build_sft_dataset.py --extract-root "path/to/your_extract_root"
+python scripts/build_dpo_dataset.py --extract-root "path/to/your_extract_root" --prices-root "path/to/your_prices_root"
 ```
 
 ### Fine-tune
@@ -70,7 +70,7 @@ python examples/openai_chat.py --base-url http://127.0.0.1:30000/v1
 ### Annotate `TASK13_AUDIT`
 
 ```powershell
-python scripts/annotation_app.py --data-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract" --port 7860
+python scripts/annotation_app.py --data-root "path/to/your_extract_root" --port 7860
 ```
 
 ## Data and models
@@ -85,11 +85,4 @@ See [docs/data_and_models.md](./docs/data_and_models.md) for the current local s
 
 ## Notes on scope
 
-This repo is intentionally a curated extraction. The source material came from:
-
-- `E:\nlpas\rafe`
-- `E:\nlpas\RAFE_NLP_assest_management-main (1)\RAFE_NLP_assest_management-main`
-- `E:\nlpas\stock`
-
-The public version keeps the pipeline surface that is useful to a new user and drops the surrounding scratchpad clutter.
-
+This repo is intentionally a curated extraction from several internal RAFE worktrees. The public version keeps the pipeline surface that is useful to a new user and drops the surrounding scratchpad clutter.

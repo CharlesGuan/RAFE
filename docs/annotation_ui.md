@@ -6,10 +6,10 @@ The repository includes a Gradio annotation interface for `TASK13_AUDIT` files.
 
 ```powershell
 python scripts/annotation_app.py `
-  --data-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract" `
+  --data-root "path/to/your_extract_root" `
   --annotation-root artifacts/annotations/factors `
   --export-root artifacts/annotations/exports `
-  --annotator-id agares `
+  --annotator-id your_name `
   --host 127.0.0.1 `
   --port 7860
 ```
@@ -28,4 +28,3 @@ The UI expects files shaped like:
 `Extract/<TICKER>/<TICKER>_<MM-DD-YYYY>_<10-K|10-Q>_TASK13_AUDIT.json`
 
 That matches the current `My data/Extract` snapshot.
-
