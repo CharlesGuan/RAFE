@@ -1,1 +1,95 @@
-# RAFE: Reasoning-Augmented Factor Extraction from SEC Filings and Horizon-Targeted Sentiment Alignment via Reinforcement Learning
+# RAFE
+
+RAFE is a cleaned public codebase for Reasoning-Augmented Factor Extraction from SEC filings. This repo pulls together the usable parts of the current local project stack:
+
+- factor extraction and auditor dataset builders
+- SFT, DPO, GRPO, and online DPO training entry points
+- adapter merge and `sglang` inference utilities
+- a Gradio UI for human annotation of `TASK13_AUDIT` data
+
+The goal is to give one GitHub repository that explains:
+
+1. where the data lives
+2. where the trained models live
+3. how to build training datasets
+4. how to fine-tune and merge models
+5. how to run the fine-tuned model directly
+6. how to annotate data through a UI
+
+## Repository layout
+
+- [scripts](./scripts)
+  CLI entry points for dataset build, training, merge, inference, TTC, and annotation.
+- [rafe](./rafe)
+  Shared dataset, path, training, and annotation utilities.
+- [examples](./examples)
+  Minimal examples for calling a served fine-tuned model directly.
+- [docs](./docs)
+  Data/model registry, training flows, and annotation UI notes.
+
+## Quick start
+
+Install the common dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Install the training stack when you need SFT / DPO / GRPO:
+
+```powershell
+python -m pip install -r requirements-train.txt
+```
+
+## Main workflows
+
+### Build training datasets
+
+```powershell
+python scripts/build_sft_dataset.py --extract-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract"
+python scripts/build_dpo_dataset.py --extract-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract" --prices-root data/prices
+```
+
+### Fine-tune
+
+```powershell
+python scripts/train_sft.py
+python scripts/train_dpo.py
+python scripts/train_grpo.py
+python scripts/train_online_dpo.py
+```
+
+### Merge and serve
+
+```powershell
+python scripts/merge_adapter.py --adapter-path artifacts/adapters/grpo --merged-output artifacts/merged/auditor
+python -m sglang.launch_server --model-path artifacts/merged/auditor --port 30000 --dtype bfloat16 --reasoning-parser qwen3
+python examples/openai_chat.py --base-url http://127.0.0.1:30000/v1
+```
+
+### Annotate `TASK13_AUDIT`
+
+```powershell
+python scripts/annotation_app.py --data-root "E:\nlpas\paper verification\Paper Verify code data\My data\Extract" --port 7860
+```
+
+## Data and models
+
+Public asset registry:
+
+- dataset org: [Vandy-NLPasset-26-G1 datasets](https://huggingface.co/datasets/Vandy-NLPasset-26-G1)
+- planned raw snapshot repo: [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset)
+- model org: [Vandy-NLPasset-26-G1](https://huggingface.co/Vandy-NLPasset-26-G1)
+
+See [docs/data_and_models.md](./docs/data_and_models.md) for the current local source paths and the published Hugging Face assets.
+
+## Notes on scope
+
+This repo is intentionally a curated extraction. The source material came from:
+
+- `E:\nlpas\rafe`
+- `E:\nlpas\RAFE_NLP_assest_management-main (1)\RAFE_NLP_assest_management-main`
+- `E:\nlpas\stock`
+
+The public version keeps the pipeline surface that is useful to a new user and drops the surrounding scratchpad clutter.
+

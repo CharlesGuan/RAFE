@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rafe"
+version = "0.1.0"
+description = "Reasoning-Augmented Factor Extraction from SEC filings with training, inference, and annotation tooling."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "RAFE contributors" }]
+
+[tool.setuptools]
+packages = ["rafe"]
+

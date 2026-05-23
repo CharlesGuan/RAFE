@@ -1,0 +1,12 @@
+aiohttp
+datasets
+gradio>=4.0.0
+loguru
+numpy
+openai>=1.0.0
+pandas
+requests
+tqdm
+transformers
+typer
+
