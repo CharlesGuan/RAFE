@@ -17,7 +17,7 @@ from rafe.project_paths import EXTRACT_DIR, MDA_RAW_DIR
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Upload MDA_Raw and Extract folders to a Hugging Face dataset repo.")
-    parser.add_argument("--repo-id", default=os.getenv("RAFE_HF_DATASET_REPO_ID", "Vandy-NLPasset-26-G1/RAFE_Dataset"))
+    parser.add_argument("--repo-id", default=os.getenv("RAFE_HF_DATASET_REPO_ID", "NLPasset-mange/RAFE_Dataset"))
     parser.add_argument("--mda-root", default=str(MDA_RAW_DIR))
     parser.add_argument("--extract-root", default=str(EXTRACT_DIR))
     parser.add_argument("--private", action="store_true")
@@ -63,4 +63,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

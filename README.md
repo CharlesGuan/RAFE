@@ -58,7 +58,7 @@ There are two public entry points:
 
 If you already have `Extract/`, you can:
 
-- download [Vandy-NLPasset-26-G1/RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset), or
+- use [NLPasset-mange/RAFE_Dataset](https://huggingface.co/datasets/NLPasset-mange/RAFE_Dataset), or
 - point `--extract-root` at your own snapshot.
 
 The original source project still contains the earlier OpenAI-based upstream pipeline. This repo also exposes a public raw-filing path based on the released miner and auditor models; see [docs/pipeline_scope.md](./docs/pipeline_scope.md).
@@ -121,8 +121,8 @@ python scripts/inspect_extract_snapshot.py --extract-root "path/to/extract_root"
 
 ## Data and models
 
-- dataset org: [Vandy-NLPasset-26-G1 datasets](https://huggingface.co/datasets/Vandy-NLPasset-26-G1)
-- raw snapshot repo: [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset)
-- model org: [Vandy-NLPasset-26-G1](https://huggingface.co/Vandy-NLPasset-26-G1)
+- dataset org: [NLPasset-mange datasets](https://huggingface.co/datasets/NLPasset-mange)
+- raw snapshot repo: [RAFE_Dataset](https://huggingface.co/datasets/NLPasset-mange/RAFE_Dataset)
+- model org: [NLPasset-mange](https://huggingface.co/NLPasset-mange)
 
 Full registry in [docs/data_and_models.md](./docs/data_and_models.md).

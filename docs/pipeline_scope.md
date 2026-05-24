@@ -8,7 +8,7 @@ This repo covers the public command line, training, inference, and annotation st
 - a saved local HF dataset (e.g. `hf_cot_sft`, `hf_cot_dpo`)
 - a merged model or adapter from Hugging Face
 
-The published starting point for external users is [Vandy-NLPasset-26-G1/RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset).
+The published starting point for external users is [NLPasset-mange/RAFE_Dataset](https://huggingface.co/datasets/NLPasset-mange/RAFE_Dataset).
 
 ## Public raw-filing path in this repo
 

@@ -1,6 +1,6 @@
 # Training and Inference
 
-The training flow starts from an `Extract/` tree with `*_TASK13_AUDIT.json`, or from a saved local HF dataset. To download a ready-made `Extract/`, use [Vandy-NLPasset-26-G1/RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset).
+The training flow starts from an `Extract/` tree with `*_TASK13_AUDIT.json`, or from a saved local HF dataset. For a published `Extract/` snapshot, use [NLPasset-mange/RAFE_Dataset](https://huggingface.co/datasets/NLPasset-mange/RAFE_Dataset).
 
 All training scripts accept explicit CLI paths or fall back to defaults from [`.env.example`](../.env.example) and [`rafe/project_paths.py`](../rafe/project_paths.py).
 
