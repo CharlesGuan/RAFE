@@ -1,104 +1,97 @@
-import unsloth
-from unsloth import FastLanguageModel
+from __future__ import annotations
 
-import os
+import argparse
 import json
 import sys
 from pathlib import Path
 
-import torch
 import datasets
-from datasets import load_from_disk
-from safetensors.torch import load_file as load_safetensors_file
-from transformers import AutoTokenizer, EarlyStoppingCallback
-from trl import SFTTrainer, SFTConfig
-from peft import set_peft_model_state_dict
+import torch
+from trl import SFTConfig, SFTTrainer
+from transformers import EarlyStoppingCallback
+from unsloth import FastLanguageModel
 
 PROJ_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJ_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJ_ROOT))
 
 from rafe.project_paths import SFT_ADAPTER_DIR, SFT_DATASET_DIR
+from rafe.train_common import (
+    configure_runtime,
+    ensure_dir,
+    find_latest_checkpoint,
+    load_local_hf_dataset,
+    load_lora_adapter_weights,
+    load_unsloth_model,
+    pick_train_eval_splits,
+    trainer_init_kwargs,
+)
 
-datasets.disable_caching()
 
-# =========================
-# 写死配置
-# =========================
-MODEL_PATH = "Qwen/Qwen3-8B"
-DATA_DIR = str(SFT_DATASET_DIR)
-OUTPUT_DIR = str(SFT_ADAPTER_DIR)
-
-MAX_SEQ_LEN = 4096
-NUM_EPOCHS = 3.0
-LEARNING_RATE = 2e-4
-SAVE_STEPS = 50
+DEFAULT_MODEL_PATH = "Qwen/Qwen3-8B"
+DEFAULT_DATASET_PATH = str(SFT_DATASET_DIR)
+DEFAULT_OUTPUT_DIR = str(SFT_ADAPTER_DIR)
+DEFAULT_MAX_SEQ_LEN = 4096
+DEFAULT_NUM_EPOCHS = 3.0
+DEFAULT_LEARNING_RATE = 2e-4
+DEFAULT_SAVE_STEPS = 50
+DEFAULT_PER_DEVICE_TRAIN_BATCH_SIZE = 12
+DEFAULT_PER_DEVICE_EVAL_BATCH_SIZE = 12
+DEFAULT_GRADIENT_ACCUMULATION_STEPS = 6
+DEFAULT_EVAL_RATIO = 0.02
+DEFAULT_NUM_PROC = 4
+DEFAULT_AUTO_CONTINUE_MODE = "warm_start_latest"
 
 THINK_START = "<think>\n"
 THINK_END = "\n</think>\n"
-AUTO_CONTINUE_MODE = "warm_start_latest"
+TARGET_MODULES = [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+]
 
 
-def find_latest_checkpoint(output_dir: str | Path) -> str | None:
-    root = Path(output_dir)
-    if not root.exists():
-        return None
-
-    checkpoints: list[tuple[int, Path]] = []
-    for child in root.iterdir():
-        if not child.is_dir() or not child.name.startswith("checkpoint-"):
-            continue
-        try:
-            step = int(child.name.split("-", 1)[1])
-        except (IndexError, ValueError):
-            continue
-        checkpoints.append((step, child))
-
-    if not checkpoints:
-        return None
-    checkpoints.sort(key=lambda item: item[0])
-    return str(checkpoints[-1][1])
-
-
-def load_adapter_weights(model, adapter_dir: str | Path) -> bool:
-    path = Path(adapter_dir)
-    if not path.exists():
-        return False
-
-    safetensors_path = path / "adapter_model.safetensors"
-    if safetensors_path.exists():
-        state_dict = load_safetensors_file(str(safetensors_path))
-        set_peft_model_state_dict(model, state_dict)
-        return True
-
-    bin_path = path / "adapter_model.bin"
-    if bin_path.exists():
-        state_dict = torch.load(str(bin_path), map_location="cpu")
-        set_peft_model_state_dict(model, state_dict)
-        return True
-
-    return False
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Train the Task13 auditor SFT adapter.")
+    parser.add_argument("--model_path", default=DEFAULT_MODEL_PATH)
+    parser.add_argument("--dataset_path", default=DEFAULT_DATASET_PATH)
+    parser.add_argument("--output_dir", default=DEFAULT_OUTPUT_DIR)
+    parser.add_argument("--max_seq_len", type=int, default=DEFAULT_MAX_SEQ_LEN)
+    parser.add_argument("--num_epochs", type=float, default=DEFAULT_NUM_EPOCHS)
+    parser.add_argument("--learning_rate", type=float, default=DEFAULT_LEARNING_RATE)
+    parser.add_argument("--save_steps", type=int, default=DEFAULT_SAVE_STEPS)
+    parser.add_argument("--per_device_train_batch_size", type=int, default=DEFAULT_PER_DEVICE_TRAIN_BATCH_SIZE)
+    parser.add_argument("--per_device_eval_batch_size", type=int, default=DEFAULT_PER_DEVICE_EVAL_BATCH_SIZE)
+    parser.add_argument("--gradient_accumulation_steps", type=int, default=DEFAULT_GRADIENT_ACCUMULATION_STEPS)
+    parser.add_argument("--eval_ratio", type=float, default=DEFAULT_EVAL_RATIO)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--num_proc", type=int, default=DEFAULT_NUM_PROC)
+    parser.add_argument(
+        "--auto_continue_mode",
+        choices=["warm_start_latest", "resume_checkpoint"],
+        default=DEFAULT_AUTO_CONTINUE_MODE,
+        help="warm_start_latest loads the latest adapter weights into a fresh trainer; "
+        "resume_checkpoint passes the latest checkpoint to trainer.train(...).",
+    )
+    return parser
 
 
-def safe_json_load(s):
+def safe_json_load(text: str):
     try:
-        return json.loads(s)
+        return json.loads(text)
     except Exception:
         return None
 
 
-def build_assistant_target(example):
-    """
-    把最后一条 assistant JSON 转成:
-    <think>
-    reasoning_chain
-    </think>
-    {"sentiment_label": "...", "confidence_score": ...}
-    """
-    msgs = example["messages"]
-    assistant_raw = msgs[-1]["content"]
-
+def build_assistant_target(example: dict) -> str:
+    messages = example["messages"]
+    assistant_raw = messages[-1]["content"]
     obj = safe_json_load(assistant_raw)
+
     if obj is None:
         reasoning_chain = str(assistant_raw).strip()
         sentiment_label = "neutral"
@@ -116,38 +109,27 @@ def build_assistant_target(example):
         "sentiment_label": sentiment_label,
         "confidence_score": confidence_score,
     }
-
-    assistant_text = (
-        THINK_START
-        + reasoning_chain
-        + THINK_END
-        + json.dumps(final_json, ensure_ascii=False)
-    )
-    return assistant_text
+    return THINK_START + reasoning_chain + THINK_END + json.dumps(final_json, ensure_ascii=False)
 
 
-def build_text(example, tokenizer):
-    msgs = example["messages"]
-
-    new_messages = []
-    for m in msgs[:-1]:
-        new_messages.append(
+def build_text(example: dict, tokenizer) -> dict:
+    messages = list(example["messages"])
+    prompt_messages = []
+    for message in messages[:-1]:
+        prompt_messages.append(
             {
-                "role": m["role"],
-                "content": m["content"],
+                "role": message["role"],
+                "content": message["content"],
             }
         )
-
-    assistant_text = build_assistant_target(example)
-    new_messages.append(
+    prompt_messages.append(
         {
             "role": "assistant",
-            "content": assistant_text,
+            "content": build_assistant_target(example),
         }
     )
-
     text = tokenizer.apply_chat_template(
-        new_messages,
+        prompt_messages,
         tokenize=False,
         add_generation_prompt=False,
         enable_thinking=True,
@@ -155,199 +137,108 @@ def build_text(example, tokenizer):
     return {"text": text}
 
 
-def has_messages(example):
+def has_messages(example: dict) -> bool:
     return "messages" in example and isinstance(example["messages"], list) and len(example["messages"]) >= 2
 
 
-def add_length(example, tokenizer):
+def add_length(example: dict, tokenizer) -> dict:
     ids = tokenizer.encode(example["text"], add_special_tokens=False)
     return {"length": len(ids)}
 
 
-def get_splits(ds):
-    if isinstance(ds, datasets.DatasetDict):
-        if "train" not in ds:
-            raise ValueError("本地数据集中没有 train split")
-        train_ds = ds["train"]
+def main() -> None:
+    args = build_arg_parser().parse_args()
+    configure_runtime()
+    datasets.disable_caching()
 
-        if "validation" in ds:
-            eval_ds = ds["validation"]
-        elif "eval" in ds:
-            eval_ds = ds["eval"]
-        elif "test" in ds:
-            eval_ds = ds["test"]
-        else:
-            split_ds = train_ds.train_test_split(test_size=0.02, seed=42)
-            train_ds = split_ds["train"]
-            eval_ds = split_ds["test"]
-
-        return train_ds, eval_ds
-
-    elif isinstance(ds, datasets.Dataset):
-        split_ds = ds.train_test_split(test_size=0.02, seed=42)
-        return split_ds["train"], split_ds["test"]
-
-    else:
-        raise ValueError(f"不支持的数据集类型: {type(ds)}")
-
-
-def main():
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"
     print(f"[GPU] {gpu_name}", flush=True)
+    ensure_dir(args.output_dir)
 
-    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-    Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
-
-    print("[1/5] 加载模型 (unsloth)...", flush=True)
-    model, _ = FastLanguageModel.from_pretrained(
-        model_name=MODEL_PATH,
-        max_seq_length=MAX_SEQ_LEN,
-        dtype=torch.bfloat16,
-        load_in_4bit=True,
-    )
-
-    print("[1.5/5] 加载 tokenizer (HF 原版)...", flush=True)
-    tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_PATH,
-        trust_remote_code=True,
-        use_fast=False,
-    )
-    tokenizer.padding_side = "right"
-
-    print("before fix:")
-    print("tokenizer class =", type(tokenizer))
-    print("eos_token =", repr(tokenizer.eos_token), "eos_token_id =", tokenizer.eos_token_id)
-    print("pad_token =", repr(tokenizer.pad_token), "pad_token_id =", tokenizer.pad_token_id)
-    print("bos_token =", repr(tokenizer.bos_token), "bos_token_id =", tokenizer.bos_token_id)
-
-    vocab = tokenizer.get_vocab()
-
-    if "<|im_end|>" in vocab:
-        tokenizer.eos_token = "<|im_end|>"
-    elif "<|endoftext|>" in vocab:
-        tokenizer.eos_token = "<|endoftext|>"
-    else:
-        raise ValueError("找不到可用 eos token")
-
-    tokenizer.pad_token = tokenizer.eos_token
-
-    # 关键：把 init_kwargs 和 special token map 一起改掉
-    tokenizer.init_kwargs["eos_token"] = tokenizer.eos_token
-    tokenizer.init_kwargs["pad_token"] = tokenizer.pad_token
-
-    if hasattr(tokenizer, "_special_tokens_map"):
-        tokenizer._special_tokens_map["eos_token"] = tokenizer.eos_token
-        tokenizer._special_tokens_map["pad_token"] = tokenizer.pad_token
-
-    model.config.eos_token_id = tokenizer.eos_token_id
-    model.config.pad_token_id = tokenizer.pad_token_id
-
-    if hasattr(model, "generation_config") and model.generation_config is not None:
-        model.generation_config.eos_token_id = tokenizer.eos_token_id
-        model.generation_config.pad_token_id = tokenizer.pad_token_id
-
-    print("after fix:")
-    print("eos_token =", repr(tokenizer.eos_token), "eos_token_id =", tokenizer.eos_token_id)
-    print("pad_token =", repr(tokenizer.pad_token), "pad_token_id =", tokenizer.pad_token_id)
-    print("special_tokens_map =", tokenizer.special_tokens_map)
-    print("init_kwargs =", tokenizer.init_kwargs)
-    print("final eos in vocab =", tokenizer.eos_token in tokenizer.get_vocab())
-
-    print("[2/5] 注入 LoRA...", flush=True)
-    model = FastLanguageModel.get_peft_model(
-        model,
-        r=16,
+    print("[1/5] Loading model...", flush=True)
+    model, tokenizer = load_unsloth_model(
+        model_name=args.model_path,
+        max_seq_length=args.max_seq_len,
+        lora_r=16,
         lora_alpha=32,
-        lora_dropout=0.0,
-        target_modules=[
-            "q_proj", "k_proj", "v_proj", "o_proj",
-            "gate_proj", "up_proj", "down_proj",
-        ],
-        bias="none",
-        use_gradient_checkpointing="unsloth",
-        random_state=42,
+        target_modules=TARGET_MODULES,
     )
     model.print_trainable_parameters()
 
-    latest_checkpoint = find_latest_checkpoint(OUTPUT_DIR)
-    if AUTO_CONTINUE_MODE == "warm_start_latest":
-        if latest_checkpoint and load_adapter_weights(model, latest_checkpoint):
-            print(f"[warm_start] 已加载最新 checkpoint 权重: {latest_checkpoint}", flush=True)
-            print("[warm_start] 将使用新的 trainer state 继续训练，可安全修改 batch 配置", flush=True)
+    latest_checkpoint = find_latest_checkpoint(args.output_dir)
+    if args.auto_continue_mode == "warm_start_latest":
+        if latest_checkpoint and load_lora_adapter_weights(model, latest_checkpoint):
+            print(f"[warm_start] loaded latest adapter weights from {latest_checkpoint}", flush=True)
         else:
-            print("[warm_start] 没找到可加载的旧 checkpoint，按冷启动训练", flush=True)
+            print("[warm_start] no prior checkpoint found; starting fresh", flush=True)
     else:
         if latest_checkpoint:
-            print(f"[resume] 将严格恢复 trainer state: {latest_checkpoint}", flush=True)
+            print(f"[resume] will resume trainer state from {latest_checkpoint}", flush=True)
         else:
-            print("[resume] 没找到 checkpoint，从头开始训练", flush=True)
+            print("[resume] no checkpoint found; starting fresh", flush=True)
 
-    print("[3/5] 加载本地数据集...", flush=True)
-    ds = load_from_disk(DATA_DIR)
-    print(ds, flush=True)
-
-    train_ds, eval_ds = get_splits(ds)
+    print("[2/5] Loading dataset...", flush=True)
+    dataset_obj = load_local_hf_dataset(args.dataset_path)
+    train_ds, eval_ds = pick_train_eval_splits(
+        dataset_obj,
+        eval_ratio=args.eval_ratio,
+        seed=args.seed,
+    )
+    if eval_ds is None:
+        raise ValueError("SFT training needs a validation split or eval_ratio > 0 to create one.")
     print(f"raw train={len(train_ds)} eval={len(eval_ds)}", flush=True)
 
     train_ds = train_ds.filter(has_messages)
     eval_ds = eval_ds.filter(has_messages)
     print(f"after has_messages train={len(train_ds)} eval={len(eval_ds)}", flush=True)
-
     if len(train_ds) == 0:
-        raise ValueError("train_ds 为空，请检查数据结构是否包含 messages 字段")
+        raise ValueError("The SFT dataset contains no usable rows with a messages field.")
 
-    print("[样本预览] 原始第一条:", flush=True)
-    print(train_ds[0], flush=True)
-
-    print("[4/5] 格式化数据集...", flush=True)
+    print("[3/5] Formatting dataset...", flush=True)
     train_ds = train_ds.map(
         lambda x: build_text(x, tokenizer),
-        desc="Formatting train",
+        desc="format train",
         keep_in_memory=True,
+        num_proc=args.num_proc,
     )
     eval_ds = eval_ds.map(
         lambda x: build_text(x, tokenizer),
-        desc="Formatting eval",
+        desc="format eval",
         keep_in_memory=True,
+        num_proc=args.num_proc,
     )
-
-    print("[样本预览] 格式化后第一条 text 前 2000 字符:", flush=True)
-    print(train_ds[0]["text"][:2000], flush=True)
 
     train_ds = train_ds.map(
         lambda x: add_length(x, tokenizer),
-        desc="Length train",
-        num_proc=4,
+        desc="length train",
+        num_proc=args.num_proc,
     )
     eval_ds = eval_ds.map(
         lambda x: add_length(x, tokenizer),
-        desc="Length eval",
-        num_proc=4,
+        desc="length eval",
+        num_proc=args.num_proc,
     )
 
     before_train = len(train_ds)
     before_eval = len(eval_ds)
-
-    train_ds = train_ds.filter(lambda x: x["length"] <= MAX_SEQ_LEN)
-    eval_ds = eval_ds.filter(lambda x: x["length"] <= MAX_SEQ_LEN)
-
-    print(f"after length filter train: {before_train} -> {len(train_ds)}", flush=True)
-    print(f"after length filter eval:  {before_eval} -> {len(eval_ds)}", flush=True)
-
+    train_ds = train_ds.filter(lambda x: x["length"] <= args.max_seq_len)
+    eval_ds = eval_ds.filter(lambda x: x["length"] <= args.max_seq_len)
+    print(f"after length filter train={before_train}->{len(train_ds)}", flush=True)
+    print(f"after length filter eval={before_eval}->{len(eval_ds)}", flush=True)
     if len(train_ds) == 0:
-        raise ValueError("长度过滤后 train_ds 为空。可以先把 MAX_SEQ_LEN 调大。")
+        raise ValueError("All train rows were filtered out by max_seq_len. Increase --max_seq_len.")
 
-    print("[5/5] 初始化 trainer...", flush=True)
+    print("[4/5] Initializing trainer...", flush=True)
     cfg = SFTConfig(
-        output_dir=OUTPUT_DIR,
+        output_dir=args.output_dir,
         dataset_text_field="text",
-        max_length=MAX_SEQ_LEN,
-        packing=True,  
-        num_train_epochs=NUM_EPOCHS,
-        learning_rate=LEARNING_RATE,
-        per_device_train_batch_size=12,
-        per_device_eval_batch_size=12,
-        gradient_accumulation_steps=6,
+        max_length=args.max_seq_len,
+        packing=True,
+        num_train_epochs=args.num_epochs,
+        learning_rate=args.learning_rate,
+        per_device_train_batch_size=args.per_device_train_batch_size,
+        per_device_eval_batch_size=args.per_device_eval_batch_size,
+        gradient_accumulation_steps=args.gradient_accumulation_steps,
         bf16=True,
         fp16=False,
         optim="adamw_8bit",
@@ -357,11 +248,11 @@ def main():
         logging_steps=5,
         eval_strategy="steps",
         eval_steps=50,
-        save_steps=SAVE_STEPS,
+        save_steps=args.save_steps,
         save_total_limit=3,
         report_to="none",
         dataloader_num_workers=8,
-        dataset_num_proc=8,
+        dataset_num_proc=args.num_proc,
         load_best_model_at_end=True,
         metric_for_best_model="eval_loss",
         greater_is_better=False,
@@ -369,34 +260,24 @@ def main():
         pad_token="<|im_end|>",
     )
 
-    print("tokenizer.eos_token =", repr(tokenizer.eos_token))
-    print("tokenizer.pad_token =", repr(tokenizer.pad_token))
-    print("tokenizer.special_tokens_map =", tokenizer.special_tokens_map)
-    print("tokenizer.init_kwargs =", tokenizer.init_kwargs)
-    print("model.config.eos_token_id =", getattr(model.config, "eos_token_id", None))
-    print("model.config.pad_token_id =", getattr(model.config, "pad_token_id", None))
-
-    if hasattr(model, "generation_config") and model.generation_config is not None:
-        print("generation_config.eos_token_id =", getattr(model.generation_config, "eos_token_id", None))
-        print("generation_config.pad_token_id =", getattr(model.generation_config, "pad_token_id", None))
-
     trainer = SFTTrainer(
         model=model,
-        processing_class=tokenizer,
         train_dataset=train_ds,
         eval_dataset=eval_ds,
         args=cfg,
         callbacks=[EarlyStoppingCallback(early_stopping_patience=2)],
+        **trainer_init_kwargs(SFTTrainer, tokenizer),
     )
 
-    if AUTO_CONTINUE_MODE == "warm_start_latest":
+    print("[5/5] Training...", flush=True)
+    if args.auto_continue_mode == "warm_start_latest":
         trainer.train()
     else:
         trainer.train(resume_from_checkpoint=latest_checkpoint)
 
-    trainer.model.save_pretrained(OUTPUT_DIR, safe_serialization=True)
-    tokenizer.save_pretrained(OUTPUT_DIR)
-    print(f"模型已保存到 {OUTPUT_DIR}", flush=True)
+    trainer.model.save_pretrained(args.output_dir, safe_serialization=True)
+    tokenizer.save_pretrained(args.output_dir)
+    print(f"Saved model to {args.output_dir}", flush=True)
 
 
 if __name__ == "__main__":

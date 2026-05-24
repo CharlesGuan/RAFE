@@ -30,6 +30,7 @@ The goal is to give one GitHub repository that explains:
 Important supporting docs:
 
 - [Configuration](./docs/configuration.md)
+- [Pipeline Scope](./docs/pipeline_scope.md)
 - [Training and Inference](./docs/training_and_inference.md)
 - [Annotation UI](./docs/annotation_ui.md)
 - [Data and Models](./docs/data_and_models.md)
@@ -56,6 +57,21 @@ Optional environment setup:
 Copy-Item .env.example .env
 ```
 
+## Scope before you run anything
+
+This public repo starts from one of these entry points:
+
+- an existing `Extract/` tree containing `*_TASK13_AUDIT.json`
+- a local Hugging Face dataset saved to disk
+- published datasets and models under the RAFE Hugging Face organization
+
+It does not yet vendor the original raw SEC -> MD&A -> Task 1.2 -> Task 1.3 extraction runners. In practice that means a fresh external user normally needs to:
+
+1. download [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset), or
+2. point `--extract-root` at their own compatible `Extract/` snapshot.
+
+See [docs/pipeline_scope.md](./docs/pipeline_scope.md) for the exact boundary.
+
 ## Main workflows
 
 ### Build training datasets
@@ -68,10 +84,10 @@ python scripts/build_dpo_dataset.py --extract-root "path/to/your_extract_root" -
 ### Fine-tune
 
 ```powershell
-python scripts/train_sft.py
-python scripts/train_dpo.py
-python scripts/train_grpo.py
-python scripts/train_online_dpo.py
+python scripts/train_sft.py --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_sft --output_dir artifacts/adapters/sft
+python scripts/train_dpo.py --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_dpo --sft_adapter_path artifacts/adapters/sft --output_dir artifacts/adapters/dpo
+python scripts/train_grpo.py --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_dpo --dpo_adapter_path artifacts/adapters/dpo --output_dir artifacts/adapters/grpo
+python scripts/train_online_dpo.py --prompt_dataset_path artifacts/datasets/hf_cot_dpo --sft_adapter_path artifacts/adapters/sft --output_dir artifacts/adapters/online_dpo
 ```
 
 ### Merge and serve
