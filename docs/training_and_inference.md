@@ -44,6 +44,8 @@ python scripts/build_annotation_training_datasets.py `
   --sft-output-dir artifacts/datasets/hf_cot_sft_from_annotations
 ```
 
+Schema details for this builder live in [annotation_training_datasets.md](./annotation_training_datasets.md).
+
 Input:
 
 - `Extract/{TICKER}/*_TASK13_AUDIT.json`
@@ -105,6 +107,8 @@ python scripts/build_annotation_training_datasets.py `
   --build dpo `
   --dpo-output-dir artifacts/datasets/hf_cot_dpo_from_annotations
 ```
+
+That human-preference builder is documented in [annotation_training_datasets.md](./annotation_training_datasets.md).
 
 ## 4. Train DPO
 

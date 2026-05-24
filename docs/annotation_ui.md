@@ -70,6 +70,8 @@ Current situation:
 - `build_dpo_dataset.py`
   remains the return-guided builder that starts from `TASK13_AUDIT` plus price data
 
+For the exact schema assumptions and chosen / rejected construction rules, see [annotation_training_datasets.md](./annotation_training_datasets.md).
+
 ## Input contract
 
 The UI expects files shaped like:

@@ -33,6 +33,7 @@ Important supporting docs:
 - [Pipeline Scope](./docs/pipeline_scope.md)
 - [Training and Inference](./docs/training_and_inference.md)
 - [Annotation UI](./docs/annotation_ui.md)
+- [Annotation Training Datasets](./docs/annotation_training_datasets.md)
 - [Data and Models](./docs/data_and_models.md)
 - [HF Publishing](./docs/hf_publish.md)
 - [Repo Checks](./docs/repo_checks.md)
@@ -120,7 +121,3 @@ Public asset registry:
 - model org: [Vandy-NLPasset-26-G1](https://huggingface.co/Vandy-NLPasset-26-G1)
 
 See [docs/data_and_models.md](./docs/data_and_models.md) for the current local source paths and the published Hugging Face assets.
-
-## Notes on scope
-
-This repo is intentionally a curated extraction from several internal RAFE worktrees. The public version keeps the pipeline surface that is useful to a new user and drops the surrounding scratchpad clutter.

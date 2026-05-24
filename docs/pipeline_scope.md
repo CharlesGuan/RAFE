@@ -33,6 +33,8 @@ In the source project, those stages lived in components such as:
 
 Those runners are not yet included in this public repo. So the public repo is not currently a full fresh-clone, end-to-end SEC ingestion system.
 
+If you need to run the upstream raw-filing pipeline yourself today, the practical recommendation is to use the original internal/source worktree as the reference implementation. Do not assume this public repo alone is sufficient for that stage yet.
+
 ## Practical implication
 
 If you are an external reader, assume:
