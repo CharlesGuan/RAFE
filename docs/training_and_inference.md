@@ -35,6 +35,15 @@ python scripts/build_sft_dataset.py `
   --output-dir artifacts/datasets/hf_cot_sft
 ```
 
+If you want the human-reviewed path instead of the raw teacher-audit path:
+
+```powershell
+python scripts/build_annotation_training_datasets.py `
+  --annotation-export "path/to/your_annotation_export.jsonl" `
+  --build sft `
+  --sft-output-dir artifacts/datasets/hf_cot_sft_from_annotations
+```
+
 Input:
 
 - `Extract/{TICKER}/*_TASK13_AUDIT.json`
@@ -87,6 +96,15 @@ What it does:
 - attaches 21-trading-day simple returns and SPY excess returns
 - buckets returns into sentiment-style preference labels
 - builds `prompt`, `chosen`, and `rejected` pairs
+
+If you want human-preference DPO from accepted annotation exports instead of return-guided DPO:
+
+```powershell
+python scripts/build_annotation_training_datasets.py `
+  --annotation-export "path/to/your_annotation_export.jsonl" `
+  --build dpo `
+  --dpo-output-dir artifacts/datasets/hf_cot_dpo_from_annotations
+```
 
 ## 4. Train DPO
 
@@ -221,16 +239,18 @@ python scripts/batch_inference_sglang.py `
 
 ## 11. Annotation and training boundary
 
-The annotation UI can export reviewer-approved rows, but the current public training scripts do not directly consume those exports.
-
-Current supported path:
+The public repo now supports both of these paths:
 
 - `Extract/` -> `build_sft_dataset.py`
 - `Extract/` + prices -> `build_dpo_dataset.py`
+- `annotation export JSONL / CSV` -> `build_annotation_training_datasets.py`
 
-Current unsupported path in the public repo:
+The distinction is:
 
-- `annotation export JSONL / CSV` -> training dataset conversion
+- `build_dpo_dataset.py`
+  return-guided preference construction
+- `build_annotation_training_datasets.py`
+  human-accepted-label supervision and human-preference DPO construction
 
 ## 12. Dependency and hardware notes
 

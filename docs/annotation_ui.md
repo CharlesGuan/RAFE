@@ -53,13 +53,22 @@ The JSONL / CSV exports contain reviewer-friendly flattened rows such as:
 
 ## Current downstream boundary
 
-Today, `build_dpo_dataset.py` reads `TASK13_AUDIT` plus price data and constructs preference pairs automatically. It does not directly ingest the annotation export files yet.
+The repo now includes a direct converter for annotation exports:
 
-So the current situation is:
+```powershell
+python scripts/build_annotation_training_datasets.py `
+  --annotation-export "path/to/your_annotation_export.jsonl" `
+  --build both `
+  --sft-output-dir artifacts/datasets/hf_cot_sft_from_annotations `
+  --dpo-output-dir artifacts/datasets/hf_cot_dpo_from_annotations
+```
 
-- annotation exports are a human-review artifact
-- accepted labels can be used to derive new supervision or preference data
-- a dedicated `annotation export -> training dataset` converter is not included in this public repo yet
+Current situation:
+
+- `build_annotation_training_datasets.py`
+  converts accepted annotation exports into SFT and human-preference DPO datasets
+- `build_dpo_dataset.py`
+  remains the return-guided builder that starts from `TASK13_AUDIT` plus price data
 
 ## Input contract
 

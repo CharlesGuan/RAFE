@@ -22,5 +22,5 @@ python scripts/build_sft_dataset.py `
 python scripts/build_sft_dataset.py --help
 python scripts/build_dpo_dataset.py --help
 python scripts/annotation_app.py --help
+python scripts/build_annotation_training_datasets.py --help
 ```
-

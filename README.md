@@ -79,6 +79,7 @@ See [docs/pipeline_scope.md](./docs/pipeline_scope.md) for the exact boundary.
 ```powershell
 python scripts/build_sft_dataset.py --extract-root "path/to/your_extract_root"
 python scripts/build_dpo_dataset.py --extract-root "path/to/your_extract_root" --prices-root "path/to/your_prices_root"
+python scripts/build_annotation_training_datasets.py --annotation-export "path/to/your_annotation_export.jsonl" --build both
 ```
 
 ### Fine-tune
