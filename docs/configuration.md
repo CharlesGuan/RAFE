@@ -1,23 +1,17 @@
 # Configuration
 
-The repo defaults to a relative project layout, but every major path can be overridden with environment variables.
+Most paths can be passed as CLI arguments. Environment variables are an alternative for stable local defaults.
 
-Use [.env.example](../.env.example) as the template.
+[.env.example](../.env.example) is the template. Copy it to `.env` if you want defaults; it is not required when you pass explicit CLI flags.
 
-`.env.example` is committed in the repo root. Copy it to `.env` only if you want stable local defaults; none of the path variables are mandatory when you pass explicit CLI arguments.
+## Requirements
 
-## What is actually required
+- training from local artifacts: no env vars needed if you pass `--dataset_path`, `--output_dir`, etc.
+- annotation UI: no env vars needed if you pass `--data-root`, `--annotation-root`, `--export-root`.
+- Hugging Face publishing: `HF_TOKEN` is required, unless you are already logged in via the `hf` CLI.
+- `OPENAI_API_KEY` is used by the upstream extraction pipeline (in the separate source codebase, see [pipeline_scope.md](./pipeline_scope.md)).
 
-- training from local artifacts:
-  no environment variables are required if you pass `--dataset_path`, `--output_dir`, and related CLI flags
-- annotation UI:
-  no environment variables are required if you pass `--data-root`, `--annotation-root`, and `--export-root`
-- Hugging Face publishing:
-  `HF_TOKEN` is required unless you are already logged in through the local `hf` CLI
-- original upstream OpenAI extraction pipeline:
-  `OPENAI_API_KEY` was required in the source project, but that upstream extraction runner is not mirrored into this public repo yet
-
-## Core data roots
+## Data roots
 
 - `RAFE_DATA_DIR`
 - `RAFE_MDA_ROOT`
@@ -38,11 +32,11 @@ Use [.env.example](../.env.example) as the template.
 - `RAFE_ANNOTATION_DIR`
 - `RAFE_ANNOTATION_EXPORT_DIR`
 
-## Hugging Face publishing
+## Hugging Face
 
 - `HF_TOKEN`
 - `RAFE_HF_DATASET_REPO_ID`
 - `RAFE_HF_MODEL_REPO_ID`
 - `RAFE_HF_PRIVATE`
 
-The shared defaults live in [rafe/project_paths.py](../rafe/project_paths.py).
+Defaults are defined in [rafe/project_paths.py](../rafe/project_paths.py).

@@ -1,33 +1,21 @@
 # RAFE
 
-RAFE is a cleaned public codebase for Reasoning-Augmented Factor Extraction from SEC filings. This repo pulls together the usable parts of the current local project stack:
+RAFE (Reasoning-Augmented Factor Extraction) is a pipeline for extracting and auditing investment factors from SEC filings. This repo provides:
 
-- factor extraction and auditor dataset builders
-- SFT, DPO, GRPO, and online DPO training entry points
-- adapter merge and `sglang` inference utilities
-- a Gradio UI for human annotation of `TASK13_AUDIT` data
-
-The goal is to give one GitHub repository that explains:
-
-1. where the data lives
-2. where the trained models live
-3. how to build training datasets
-4. how to fine-tune and merge models
-5. how to run the fine-tuned model directly
-6. how to annotate data through a UI
+- dataset builders for factor extraction and auditor training
+- training entry points for SFT, DPO, GRPO, and online DPO
+- adapter merging and `sglang` inference utilities
+- a Gradio UI for annotating `TASK13_AUDIT` data
+- helpers for publishing datasets and models to Hugging Face
 
 ## Repository layout
 
-- [scripts](./scripts)
-  CLI entry points for dataset build, training, merge, inference, TTC, and annotation.
-- [rafe](./rafe)
-  Shared dataset, path, training, and annotation utilities.
-- [examples](./examples)
-  Minimal examples for calling a served fine-tuned model directly.
-- [docs](./docs)
-  Data/model registry, training flows, and annotation UI notes.
+- [scripts](./scripts) — CLI entry points for dataset build, training, merge, inference, TTC, and annotation
+- [rafe](./rafe) — shared dataset, path, training, and annotation utilities
+- [examples](./examples) — minimal examples for calling a served model
+- [docs](./docs) — workflow and reference docs
 
-Important supporting docs:
+Docs:
 
 - [Configuration](./docs/configuration.md)
 - [Pipeline Scope](./docs/pipeline_scope.md)
@@ -38,49 +26,43 @@ Important supporting docs:
 - [HF Publishing](./docs/hf_publish.md)
 - [Repo Checks](./docs/repo_checks.md)
 
-## Quick start
+## Install
 
-Install the common dependencies:
+Common dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-Install the training stack when you need SFT / DPO / GRPO:
+Training stack (SFT / DPO / GRPO):
 
 ```powershell
 python -m pip install -r requirements-train.txt
 ```
 
-Optional environment setup:
+Optional `.env`:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-## Scope before you run anything
+## Where to start
 
-This public repo starts from one of these entry points:
+The training, inference, and annotation flows start from an `Extract/` tree of `*_TASK13_AUDIT.json` files. You can:
 
-- an existing `Extract/` tree containing `*_TASK13_AUDIT.json`
-- a local Hugging Face dataset saved to disk
-- published datasets and models under the RAFE Hugging Face organization
+- download [Vandy-NLPasset-26-G1/RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset), or
+- point `--extract-root` at your own `Extract/` snapshot.
 
-It does not yet vendor the original raw SEC -> MD&A -> Task 1.2 -> Task 1.3 extraction runners. In practice that means a fresh external user normally needs to:
-
-1. download [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset), or
-2. point `--extract-root` at their own compatible `Extract/` snapshot.
-
-See [docs/pipeline_scope.md](./docs/pipeline_scope.md) for the exact boundary.
+The upstream stage that turns raw SEC filings into `Extract/` lives in a separate codebase; see [docs/pipeline_scope.md](./docs/pipeline_scope.md).
 
 ## Main workflows
 
 ### Build training datasets
 
 ```powershell
-python scripts/build_sft_dataset.py --extract-root "path/to/your_extract_root"
-python scripts/build_dpo_dataset.py --extract-root "path/to/your_extract_root" --prices-root "path/to/your_prices_root"
-python scripts/build_annotation_training_datasets.py --annotation-export "path/to/your_annotation_export.jsonl" --build both
+python scripts/build_sft_dataset.py --extract-root "path/to/extract_root"
+python scripts/build_dpo_dataset.py --extract-root "path/to/extract_root" --prices-root "path/to/prices_root"
+python scripts/build_annotation_training_datasets.py --annotation-export "path/to/annotation_export.jsonl" --build both
 ```
 
 ### Fine-tune
@@ -103,21 +85,19 @@ python examples/openai_chat.py --base-url http://127.0.0.1:30000/v1
 ### Annotate `TASK13_AUDIT`
 
 ```powershell
-python scripts/annotation_app.py --data-root "path/to/your_extract_root" --port 7860
+python scripts/annotation_app.py --data-root "path/to/extract_root" --port 7860
 ```
 
 ### Inspect an Extract snapshot
 
 ```powershell
-python scripts/inspect_extract_snapshot.py --extract-root "path/to/your_extract_root"
+python scripts/inspect_extract_snapshot.py --extract-root "path/to/extract_root"
 ```
 
 ## Data and models
 
-Public asset registry:
-
 - dataset org: [Vandy-NLPasset-26-G1 datasets](https://huggingface.co/datasets/Vandy-NLPasset-26-G1)
-- published raw snapshot repo: [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset)
+- raw snapshot repo: [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset)
 - model org: [Vandy-NLPasset-26-G1](https://huggingface.co/Vandy-NLPasset-26-G1)
 
-See [docs/data_and_models.md](./docs/data_and_models.md) for the current local source paths and the published Hugging Face assets.
+Full registry in [docs/data_and_models.md](./docs/data_and_models.md).
