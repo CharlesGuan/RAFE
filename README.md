@@ -99,7 +99,7 @@ python scripts/inspect_extract_snapshot.py --extract-root "path/to/your_extract_
 Public asset registry:
 
 - dataset org: [Vandy-NLPasset-26-G1 datasets](https://huggingface.co/datasets/Vandy-NLPasset-26-G1)
-- planned raw snapshot repo: [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset)
+- published raw snapshot repo: [RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset)
 - model org: [Vandy-NLPasset-26-G1](https://huggingface.co/Vandy-NLPasset-26-G1)
 
 See [docs/data_and_models.md](./docs/data_and_models.md) for the current local source paths and the published Hugging Face assets.
