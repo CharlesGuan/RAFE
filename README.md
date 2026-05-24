@@ -1,4 +1,4 @@
-# RAFE
+# RAFE: Reasoning-Augmented Factor Extraction from SEC Filings and Horizon-Targeted Sentiment Alignment via Reinforcement Learning
 
 RAFE (Reasoning-Augmented Factor Extraction) is a pipeline for extracting and auditing investment factors from SEC filings. This repo provides:
 
