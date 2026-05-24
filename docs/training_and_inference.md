@@ -43,7 +43,7 @@ Output: a saved HF dataset with `train` / `validation` / `test` splits. Each row
 ## 2. Train SFT
 
 ```powershell
-python scripts/train_sft.py `
+rafe train --stage sft `
   --model_path Qwen/Qwen3-8B `
   --dataset_path artifacts/datasets/hf_cot_sft `
   --output_dir artifacts/adapters/sft
@@ -52,7 +52,7 @@ python scripts/train_sft.py `
 Or with repo defaults:
 
 ```powershell
-python scripts/train_sft.py
+rafe train --stage sft
 ```
 
 The script trains a LoRA adapter on top of a 4-bit base model. It can warm-start from the latest adapter weights or resume from the latest checkpoint.
@@ -82,7 +82,7 @@ python scripts/build_annotation_training_datasets.py `
 ## 4. Train DPO
 
 ```powershell
-python scripts/train_dpo.py `
+rafe train --stage dpo `
   --model_path Qwen/Qwen3-8B `
   --dataset_path artifacts/datasets/hf_cot_dpo `
   --sft_adapter_path artifacts/adapters/sft `
@@ -92,7 +92,7 @@ python scripts/train_dpo.py `
 ## 5. Train GRPO
 
 ```powershell
-python scripts/train_grpo.py `
+rafe train --stage grpo `
   --model_path Qwen/Qwen3-8B `
   --dataset_path artifacts/datasets/hf_cot_dpo `
   --dpo_adapter_path artifacts/adapters/dpo `
@@ -104,11 +104,18 @@ GRPO consumes prompt-style data with reward functions over label alignment, conf
 ## 6. Online DPO
 
 ```powershell
-python scripts/train_online_dpo.py `
+rafe train --stage online-dpo `
   --prompt_dataset_path artifacts/datasets/hf_cot_dpo `
   --sft_adapter_path artifacts/adapters/sft `
   --output_dir artifacts/adapters/online_dpo
 ```
+
+The stage-specific aliases remain available:
+
+- `rafe train-sft`
+- `rafe train-dpo`
+- `rafe train-grpo`
+- `rafe train-online-dpo`
 
 Iterative DPO rounds using heuristic RM / PRM-style scoring over sampled completions.
 

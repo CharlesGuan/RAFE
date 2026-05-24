@@ -20,27 +20,88 @@ COMMAND_MAP = {
     "annotate": "annotation_app.py",
 }
 
+TRAIN_STAGE_MAP = {
+    "sft": "train_sft.py",
+    "dpo": "train_dpo.py",
+    "grpo": "train_grpo.py",
+    "online-dpo": "train_online_dpo.py",
+    "online_dpo": "train_online_dpo.py",
+}
+
+
+def _print_top_level_help() -> int:
+    commands = "\n".join(f"  {name}" for name in sorted({*COMMAND_MAP.keys(), "train"}))
+    print("RAFE command line\n")
+    print("Available commands:")
+    print(commands)
+    print("\nRun `rafe <command> --help` for command-specific flags.")
+    return 0
+
+
+def _print_train_help() -> int:
+    print("RAFE train\n")
+    print("Usage:")
+    print("  rafe train --stage sft [args...]")
+    print("  rafe train --stage dpo [args...]")
+    print("  rafe train --stage grpo [args...]")
+    print("  rafe train --stage online-dpo [args...]")
+    print("\nThis command forwards remaining flags to the stage-specific training script.")
+    return 0
+
+
+def _extract_stage(argv: list[str]) -> tuple[str | None, list[str]]:
+    remaining: list[str] = []
+    stage: str | None = None
+    i = 0
+    while i < len(argv):
+        token = argv[i]
+        if token == "--stage":
+            if i + 1 >= len(argv):
+                return None, remaining
+            stage = argv[i + 1]
+            i += 2
+            continue
+        if token.startswith("--stage="):
+            stage = token.split("=", 1)[1]
+            i += 1
+            continue
+        remaining.append(token)
+        i += 1
+    return stage, remaining
+
+
+def _run_script(script_name: str, argv: list[str]) -> int:
+    script_path = PROJ_ROOT / "scripts" / script_name
+    completed = subprocess.run([sys.executable, str(script_path), *argv], cwd=str(PROJ_ROOT))
+    return completed.returncode
+
 
 def main() -> int:
     argv = sys.argv[1:]
     if not argv or argv[0] in {"-h", "--help"}:
-        commands = "\n".join(f"  {name}" for name in sorted(COMMAND_MAP))
-        print("RAFE command line\n")
-        print("Available commands:")
-        print(commands)
-        print("\nRun `rafe <command> --help` for command-specific flags.")
-        return 0
+        return _print_top_level_help()
 
     command = argv[0]
+    if command == "train":
+        train_argv = argv[1:]
+        if not train_argv or train_argv == ["-h"] or train_argv == ["--help"]:
+            return _print_train_help()
+        stage, remaining = _extract_stage(train_argv)
+        script_name = TRAIN_STAGE_MAP.get((stage or "").strip().lower())
+        if script_name is None:
+            if any(token in {"-h", "--help"} for token in train_argv):
+                return _print_train_help()
+            print("`rafe train` requires `--stage` with one of: sft, dpo, grpo, online-dpo", file=sys.stderr)
+            return 2
+        return _run_script(script_name, remaining)
+
     script_name = COMMAND_MAP.get(command)
     if script_name is None:
         print(f"Unknown command: {command}", file=sys.stderr)
         print("Run `rafe --help` to see available commands.", file=sys.stderr)
         return 2
 
-    script_path = PROJ_ROOT / "scripts" / script_name
-    completed = subprocess.run([sys.executable, str(script_path), *argv[1:]], cwd=str(PROJ_ROOT))
-    return completed.returncode
+    return _run_script(script_name, argv[1:])
 
 
 if __name__ == "__main__":
