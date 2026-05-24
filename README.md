@@ -17,6 +17,8 @@ RAFE (Reasoning-Augmented Factor Extraction) is a pipeline for extracting and au
 
 Docs:
 
+- [Command Line](./docs/command_line.md)
+- [End-to-End Example](./docs/end_to_end_example.md)
 - [Configuration](./docs/configuration.md)
 - [Pipeline Scope](./docs/pipeline_scope.md)
 - [Training and Inference](./docs/training_and_inference.md)
@@ -48,30 +50,45 @@ Copy-Item .env.example .env
 
 ## Where to start
 
-The training, inference, and annotation flows start from an `Extract/` tree of `*_TASK13_AUDIT.json` files. You can:
+There are two public entry points:
+
+1. Start from raw SEC filings and run the public command line in this repo.
+2. Start from an existing `Extract/` tree of `*_TASK13_AUDIT.json` files.
+
+If you already have `Extract/`, you can:
 
 - download [Vandy-NLPasset-26-G1/RAFE_Dataset](https://huggingface.co/datasets/Vandy-NLPasset-26-G1/RAFE_Dataset), or
-- point `--extract-root` at your own `Extract/` snapshot.
+- point `--extract-root` at your own snapshot.
 
-The upstream stage that turns raw SEC filings into `Extract/` lives in a separate codebase; see [docs/pipeline_scope.md](./docs/pipeline_scope.md).
+The original source project still contains the earlier OpenAI-based upstream pipeline. This repo also exposes a public raw-filing path based on the released miner and auditor models; see [docs/pipeline_scope.md](./docs/pipeline_scope.md).
 
 ## Main workflows
+
+### Raw filings to sentiment
+
+```powershell
+rafe download-filings --tickers AAPL,MSFT,NVDA --forms 10-K --start-date 2023-01-01 --end-date 2024-12-31
+rafe extract-subfactors --raw-root "path/to/your_mda_raw_root" --out-root artifacts/pipeline_runs/stage1_task12
+rafe predict-sentiment --task12-root artifacts/pipeline_runs/stage1_task12 --out-root artifacts/pipeline_runs/stage2_task13
+```
+
+Full walkthrough: [docs/end_to_end_example.md](./docs/end_to_end_example.md)
 
 ### Build training datasets
 
 ```powershell
-python scripts/build_sft_dataset.py --extract-root "path/to/extract_root"
-python scripts/build_dpo_dataset.py --extract-root "path/to/extract_root" --prices-root "path/to/prices_root"
+rafe build-sft-dataset --extract-root "path/to/extract_root"
+rafe build-dpo-dataset --extract-root "path/to/extract_root" --prices-root "path/to/prices_root"
 python scripts/build_annotation_training_datasets.py --annotation-export "path/to/annotation_export.jsonl" --build both
 ```
 
 ### Fine-tune
 
 ```powershell
-python scripts/train_sft.py --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_sft --output_dir artifacts/adapters/sft
-python scripts/train_dpo.py --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_dpo --sft_adapter_path artifacts/adapters/sft --output_dir artifacts/adapters/dpo
-python scripts/train_grpo.py --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_dpo --dpo_adapter_path artifacts/adapters/dpo --output_dir artifacts/adapters/grpo
-python scripts/train_online_dpo.py --prompt_dataset_path artifacts/datasets/hf_cot_dpo --sft_adapter_path artifacts/adapters/sft --output_dir artifacts/adapters/online_dpo
+rafe train-sft --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_sft --output_dir artifacts/adapters/sft
+rafe train-dpo --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_dpo --sft_adapter_path artifacts/adapters/sft --output_dir artifacts/adapters/dpo
+rafe train-grpo --model_path Qwen/Qwen3-8B --dataset_path artifacts/datasets/hf_cot_dpo --dpo_adapter_path artifacts/adapters/dpo --output_dir artifacts/adapters/grpo
+rafe train-online-dpo --prompt_dataset_path artifacts/datasets/hf_cot_dpo --sft_adapter_path artifacts/adapters/sft --output_dir artifacts/adapters/online_dpo
 ```
 
 ### Merge and serve
@@ -85,7 +102,7 @@ python examples/openai_chat.py --base-url http://127.0.0.1:30000/v1
 ### Annotate `TASK13_AUDIT`
 
 ```powershell
-python scripts/annotation_app.py --data-root "path/to/extract_root" --port 7860
+rafe annotate --data-root "path/to/extract_root" --port 7860
 ```
 
 ### Inspect an Extract snapshot

@@ -9,6 +9,7 @@ Most paths can be passed as CLI arguments. Environment variables are an alternat
 - training from local artifacts: no env vars needed if you pass `--dataset_path`, `--output_dir`, etc.
 - annotation UI: no env vars needed if you pass `--data-root`, `--annotation-root`, `--export-root`.
 - Hugging Face publishing: `HF_TOKEN` is required, unless you are already logged in via the `hf` CLI.
+- SEC filing download: `SEC_USER_AGENT` is required unless you pass `--user-agent` to `download-filings`.
 - `OPENAI_API_KEY` is used by the upstream extraction pipeline (in the separate source codebase, see [pipeline_scope.md](./pipeline_scope.md)).
 
 ## Data roots
@@ -38,5 +39,9 @@ Most paths can be passed as CLI arguments. Environment variables are an alternat
 - `RAFE_HF_DATASET_REPO_ID`
 - `RAFE_HF_MODEL_REPO_ID`
 - `RAFE_HF_PRIVATE`
+
+## SEC download
+
+- `SEC_USER_AGENT`
 
 Defaults are defined in [rafe/project_paths.py](../rafe/project_paths.py).

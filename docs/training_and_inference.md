@@ -4,6 +4,22 @@ The training flow starts from an `Extract/` tree with `*_TASK13_AUDIT.json`, or 
 
 All training scripts accept explicit CLI paths or fall back to defaults from [`.env.example`](../.env.example) and [`rafe/project_paths.py`](../rafe/project_paths.py).
 
+## 0. Public command line
+
+The repo exposes a public command line after installation:
+
+```powershell
+rafe --help
+```
+
+For the raw-filing path:
+
+```powershell
+rafe download-filings --tickers AAPL,MSFT --forms 10-K --start-date 2023-01-01 --end-date 2024-12-31
+rafe extract-subfactors --raw-root "path/to/your_mda_raw_root"
+rafe predict-sentiment --task12-root artifacts/pipeline_runs/stage1_task12
+```
+
 ## 1. Build the auditor SFT dataset
 
 ```powershell
@@ -161,6 +177,11 @@ python scripts/batch_inference_sglang.py `
   --auditor_adapter artifacts/adapters/auditor `
   --out_root artifacts/pipeline_runs/miner_auditor
 ```
+
+For the same stages as separate public commands:
+
+- `rafe extract-subfactors` writes `TASK12_EXTRACTIONS`
+- `rafe predict-sentiment` writes `TASK13_AUDIT`
 
 ## 10. Utility modules
 

@@ -21,6 +21,9 @@ python scripts/build_sft_dataset.py `
 ```powershell
 python scripts/build_sft_dataset.py --help
 python scripts/build_dpo_dataset.py --help
+python scripts/download_sec_filings.py --help
+python scripts/extract_subfactors.py --help
+python scripts/predict_sentiment.py --help
 python scripts/annotation_app.py --help
 python scripts/build_annotation_training_datasets.py --help
 ```

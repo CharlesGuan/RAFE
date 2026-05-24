@@ -10,6 +10,8 @@ readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "RAFE contributors" }]
 
+[project.scripts]
+rafe = "rafe.cli:main"
+
 [tool.setuptools]
 packages = ["rafe"]
-
