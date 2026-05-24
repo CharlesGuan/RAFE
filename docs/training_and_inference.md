@@ -16,8 +16,8 @@ For the raw-filing path:
 
 ```powershell
 rafe download-filings --tickers AAPL,MSFT --forms 10-K --start-date 2023-01-01 --end-date 2024-12-31
-rafe extract-subfactors --raw-root "path/to/your_mda_raw_root"
-rafe predict-sentiment --task12-root artifacts/pipeline_runs/stage1_task12
+rafe extract-subfactors --raw-root "path/to/your_mda_raw_root" --model qwen3-8b-miner
+rafe predict-sentiment --task12-root artifacts/pipeline_runs/stage1_task12 --model qwen3-8b-grpo
 ```
 
 ## 1. Build the auditor SFT dataset
@@ -190,19 +190,25 @@ For the same stages as separate public commands:
 - `rafe extract-subfactors` writes `TASK12_EXTRACTIONS`
 - `rafe predict-sentiment` writes `TASK13_AUDIT`
 
-## 10. Utility modules
+Open-source presets download local checkpoints when needed. Closed-source presets require an API key.
+
+## 10. Performance metrics
+
+See [performance_metrics.md](./performance_metrics.md).
+
+## 11. Utility modules
 
 - `scripts/inspect_extract_snapshot.py` — sanity check for `Extract/` counts, years, labels, tickers
 - `rafe/forward_returns_1m.py` — attaches 21-trading-day simple returns and SPY excess returns
 - `rafe/online_dpo_utils.py` — parses completions and scores sampled candidates for online preference rounds
 
-## 11. Dataset paths summary
+## 12. Dataset paths summary
 
 - `Extract/` → `build_sft_dataset.py` (teacher-labeled SFT)
 - `Extract/` + prices → `build_dpo_dataset.py` (return-guided DPO)
 - annotation export → `build_annotation_training_datasets.py` (human-accepted SFT and human-preference DPO)
 
-## 12. Hardware
+## 13. Hardware
 
 - CUDA GPU (no CPU-only training)
 - LoRA / QLoRA fine-tuning
@@ -220,6 +226,6 @@ Package split:
 - `requirements.txt` — runtime, Gradio, datasets, HF Hub, OpenAI client, utilities
 - `requirements-train.txt` — adds `torch`, `trl`, `peft`, `safetensors`, `unsloth`
 
-## 13. Publishing
+## 14. Publishing
 
 See [hf_publish.md](./hf_publish.md).

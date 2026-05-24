@@ -57,7 +57,7 @@ def backend_auto() -> str:
 def launch_server(
     backend: str,
     model: str,
-    lora_adapter: str,
+    lora_adapter: str | None,
     port: int,
     max_len: int,
     served_name: str,
@@ -82,9 +82,9 @@ def launch_server(
             str(max_len),
             "--served-model-name",
             served_name,
-            "--lora-paths",
-            f"{served_name}={lora_adapter}",
         ]
+        if lora_adapter:
+            cmd.extend(["--lora-paths", f"{served_name}={lora_adapter}"])
     else:
         cmd = [
             sys.executable,
@@ -102,10 +102,9 @@ def launch_server(
             "bfloat16",
             "--max-model-len",
             str(max_len),
-            "--enable-lora",
-            "--lora-modules",
-            f"{served_name}={lora_adapter}",
         ]
+        if lora_adapter:
+            cmd.extend(["--enable-lora", "--lora-modules", f"{served_name}={lora_adapter}"])
 
     logging.info("Launching %s server: %s", backend, " ".join(cmd))
     return subprocess.Popen(cmd, env=env)

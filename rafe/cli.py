@@ -11,6 +11,8 @@ COMMAND_MAP = {
     "download-filings": "download_sec_filings.py",
     "extract-subfactors": "extract_subfactors.py",
     "predict-sentiment": "predict_sentiment.py",
+    "performance-factor": "performance_metrics.py",
+    "performance-filing": "performance_metrics.py",
     "train-sft": "train_sft.py",
     "train-dpo": "train_dpo.py",
     "train-grpo": "train_grpo.py",
@@ -30,7 +32,7 @@ TRAIN_STAGE_MAP = {
 
 
 def _print_top_level_help() -> int:
-    commands = "\n".join(f"  {name}" for name in sorted({*COMMAND_MAP.keys(), "train"}))
+    commands = "\n".join(f"  {name}" for name in sorted({*COMMAND_MAP.keys(), "performance", "train"}))
     print("RAFE command line\n")
     print("Available commands:")
     print(commands)
@@ -46,6 +48,15 @@ def _print_train_help() -> int:
     print("  rafe train --stage grpo [args...]")
     print("  rafe train --stage online-dpo [args...]")
     print("\nThis command forwards remaining flags to the stage-specific training script.")
+    return 0
+
+
+def _print_performance_help() -> int:
+    print("RAFE performance\n")
+    print("Usage:")
+    print("  rafe performance factor [args...]")
+    print("  rafe performance filing [args...]")
+    print("\nThis command forwards remaining flags to `scripts/performance_metrics.py`.")
     return 0
 
 
@@ -82,6 +93,15 @@ def main() -> int:
         return _print_top_level_help()
 
     command = argv[0]
+    if command == "performance":
+        perf_argv = argv[1:]
+        if not perf_argv or perf_argv == ["-h"] or perf_argv == ["--help"]:
+            return _print_performance_help()
+        kind = perf_argv[0].strip().lower()
+        if kind not in {"factor", "filing"}:
+            print("`rafe performance` requires `factor` or `filing`.", file=sys.stderr)
+            return 2
+        return _run_script("performance_metrics.py", [kind, *perf_argv[1:]])
     if command == "train":
         train_argv = argv[1:]
         if not train_argv or train_argv == ["-h"] or train_argv == ["--help"]:
@@ -101,6 +121,10 @@ def main() -> int:
         print("Run `rafe --help` to see available commands.", file=sys.stderr)
         return 2
 
+    if command == "performance-factor":
+        return _run_script(script_name, ["factor", *argv[1:]])
+    if command == "performance-filing":
+        return _run_script(script_name, ["filing", *argv[1:]])
     return _run_script(script_name, argv[1:])
 
 

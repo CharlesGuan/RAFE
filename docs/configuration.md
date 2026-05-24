@@ -10,7 +10,8 @@ Most paths can be passed as CLI arguments. Environment variables are an alternat
 - annotation UI: no env vars needed if you pass `--data-root`, `--annotation-root`, `--export-root`.
 - Hugging Face publishing: `HF_TOKEN` is required, unless you are already logged in via the `hf` CLI.
 - SEC filing download: `SEC_USER_AGENT` is required unless you pass `--user-agent` to `download-filings`.
-- `OPENAI_API_KEY` is used by the upstream extraction pipeline (in the separate source codebase, see [pipeline_scope.md](./pipeline_scope.md)).
+- `OPENAI_API_KEY` is used when you choose a closed-source extraction or audit model from the public CLI.
+- `OPENAI_API_KEY` is also used by the original upstream extraction pipeline in the separate source codebase.
 
 ## Data roots
 
@@ -43,5 +44,9 @@ Most paths can be passed as CLI arguments. Environment variables are an alternat
 ## SEC download
 
 - `SEC_USER_AGENT`
+
+## Closed-source model access
+
+- `OPENAI_API_KEY`
 
 Defaults are defined in [rafe/project_paths.py](../rafe/project_paths.py).

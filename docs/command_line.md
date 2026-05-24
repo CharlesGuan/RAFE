@@ -38,6 +38,12 @@ rafe extract-subfactors `
 
 `extract-subfactors` can connect to an existing OpenAI-compatible server with `--base-url`, or launch a local `sglang` / `vllm` server from a base model plus LoRA adapter.
 
+Model selection:
+
+- `--model qwen3-8b-miner` downloads or reuses an open-source checkpoint
+- `--model gpt-5-mini` uses a closed-source API model and requires `--api-key` or `OPENAI_API_KEY`
+- `--list-models` prints the available presets
+
 ## Predict sentiment
 
 Run the auditor over `TASK12` outputs and write `*_TASK13_AUDIT.json`.
@@ -48,6 +54,14 @@ rafe predict-sentiment `
   --out-root artifacts/pipeline_runs/stage2_task13 `
   --auditor-adapter artifacts/adapters/auditor
 ```
+
+Model selection:
+
+- `--model qwen3-8b-sft`
+- `--model qwen3-8b-dpo`
+- `--model qwen3-8b-grpo`
+- `--model gpt-5-mini`
+- `--list-models`
 
 ## Fine-tune
 
@@ -68,4 +82,11 @@ Stage-specific aliases remain available:
 
 ```powershell
 rafe annotate --data-root "path/to/extract_root" --port 7860
+```
+
+## Performance metrics
+
+```powershell
+rafe performance factor --models all --factors all --frequency daily --metrics-root "path/to/your_metrics_root" --extract-root "path/to/your_extract_root" --prices-path "path/to/your_daily_prices.csv"
+rafe performance filing --models all --aggregation two-step --frequency monthly --metrics-root "path/to/your_metrics_root" --extract-root "path/to/your_extract_root" --prices-path "path/to/your_daily_prices.csv"
 ```

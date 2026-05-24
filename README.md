@@ -22,6 +22,7 @@ Docs:
 - [Configuration](./docs/configuration.md)
 - [Pipeline Scope](./docs/pipeline_scope.md)
 - [Training and Inference](./docs/training_and_inference.md)
+- [Performance Metrics](./docs/performance_metrics.md)
 - [Annotation UI](./docs/annotation_ui.md)
 - [Annotation Training Datasets](./docs/annotation_training_datasets.md)
 - [Data and Models](./docs/data_and_models.md)
@@ -97,6 +98,13 @@ rafe train --stage online-dpo --prompt_dataset_path artifacts/datasets/hf_cot_dp
 python scripts/merge_adapter.py --adapter-path artifacts/adapters/grpo --merged-output artifacts/merged/auditor
 python -m sglang.launch_server --model-path artifacts/merged/auditor --port 30000 --dtype bfloat16 --reasoning-parser qwen3
 python examples/openai_chat.py --base-url http://127.0.0.1:30000/v1
+```
+
+### Performance metrics
+
+```powershell
+rafe performance factor --models all --factors all --frequency daily --metrics-root "path/to/your_metrics_root" --extract-root "path/to/your_extract_root" --prices-path "path/to/your_daily_prices.csv"
+rafe performance filing --models all --aggregation two-step --frequency monthly --metrics-root "path/to/your_metrics_root" --extract-root "path/to/your_extract_root" --prices-path "path/to/your_daily_prices.csv"
 ```
 
 ### Annotate `TASK13_AUDIT`
