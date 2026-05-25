@@ -1,0 +1,69 @@
+Parent Factor,Subfactor,What It Extracts,N
+tech_infra_platforms,ecosystem_control,Control over silicon/infra/software/distribution layers,132
+tech_infra_platforms,compute_intensity,AI/datacenter demand driving workload growth,101
+tech_infra_platforms,platform_dependency,"Dependency on hyperscalers, OEMs, or platform gatekeepers",115
+tech_infra_platforms,customer_concentration,Revenue concentration among large customers,400
+tech_infra_platforms,capital_allocation_signal,M&A vs. buyback vs. R&D capital deployment rationale,1210
+ai_infrastructure_cycle,ai_datacenter_buildout,Capex cycle exposure from AI datacenter build-outs,159
+ai_infrastructure_cycle,inference_vs_training_mix,Shift between AI training vs. inference workloads,2
+ai_infrastructure_cycle,supply_constraints_ai,HBM/packaging/substrate/foundry bottlenecks,21
+ai_infrastructure_cycle,hyperscaler_concentration,Revenue exposure to large AI infrastructure buyers,25
+ai_infrastructure_cycle,ai_monetization_realism,Real vs. pilot/narrative AI revenue,10
+product_platform_evolution,roadmap_conviction,Next-gen product cycle visibility and revenue contribution,43
+product_platform_evolution,attach_rate_expansion,Cross-sell/suite expansion within installed base,30
+product_platform_evolution,ecosystem_lockin,"Switching costs, interoperability, and stickiness",74
+product_platform_evolution,platform_unification,Integrated platform vs. point-solution strategy,35
+product_platform_evolution,r_and_d_intensity,R&D spend intensity and innovation prioritization,695
+pricing_and_margin_power,infrastructure_pricing,Pricing power in mission-critical silicon/enterprise software,88
+pricing_and_margin_power,silicon_asp_mix,ASP expansion from mix shift to premium silicon/tiers,10
+pricing_and_margin_power,cost_curve_advantage,"Process-node leadership, scale economics, software leverage",23
+pricing_and_margin_power,gross_margin_mix,Margin expansion/compression from product mix or AI workloads,563
+capital_intensity_and_cycle,capex_signal,Capex trends and strategic purpose,606
+capital_intensity_and_cycle,cyclicality_exposure,Semiconductor/enterprise IT/hardware spending cycle exposure,101
+capital_intensity_and_cycle,inventory_normalization,"Inventory levels, channel digestion, normalization",303
+capital_intensity_and_cycle,working_capital_discipline,Working capital management and cash conversion,504
+m_and_a_and_corpdev,strategic_stack_expansion,Vertical/horizontal acquisitions within the tech stack,822
+m_and_a_and_corpdev,ai_capability_acquisition,"AI capabilities, proprietary data, or model development acquired",46
+m_and_a_and_corpdev,integration_execution_risk,"Integration risk, restructuring costs, operational friction",2761
+m_and_a_and_corpdev,inorganic_growth_mix,Inorganic vs. organic growth proportion,746
+m_and_a_and_corpdev,divestiture_focus,Portfolio pruning and strategic divestitures,1282
+m_and_a_and_corpdev,synergy_realization,Expected or realized revenue/cost synergies,428
+structural_risks_tech,export_controls_silicon,Export controls and geopolitical restrictions on advanced chips,380
+structural_risks_tech,open_source_disruption,Open-source competition threatening pricing or monetization,27
+structural_risks_tech,platform_policy_risk,App store/cloud marketplace/ecosystem governance changes,1
+structural_risks_tech,supply_chain_concentration,Geographic supplier concentration and mitigation,380
+go_to_market_and_distribution,sales_cycle_duration,"Sales cycle length, deal timing, and procurement friction",334
+go_to_market_and_distribution,partner_channel_leverage,"Channel/SI/MSP reliance, margin, and customer control",504
+go_to_market_and_distribution,marketplace_take_rates,"Cloud marketplace contribution, take rates, and constraints",1
+go_to_market_and_distribution,public_sector_procurement,"Government exposure, procurement cycles, compliance requirements",139
+go_to_market_and_distribution,sales_productivity_unit_econ,"Rep ramp, quota attainment, CAC payback trends",26
+competitive_dynamics_and_substitution,competitive_displacement,Competitive wins/losses and displacement evidence,64
+competitive_dynamics_and_substitution,bundle_vs_best_of_breed,Customer shift toward bundled suites vs. point tools,17
+competitive_dynamics_and_substitution,hyperscaler_native_substitution,Competition from hyperscaler-native products,4
+competitive_dynamics_and_substitution,price_competition_discounting,"Competitive pricing pressure, discounting, deal term changes",488
+competitive_dynamics_and_substitution,adjacent_entrants_new_modes,New entrants or architectural shifts threatening relevance,9
+security_privacy_and_resilience,breach_incident_history,"Security incidents, remediation, and customer/financial impact",111
+security_privacy_and_resilience,uptime_outages_sla_risk,"Outages, SLA performance, and reliability investments",19
+security_privacy_and_resilience,data_residency_and_privacy,"Data residency, privacy compliance, and go-to-market constraints",55
+security_privacy_and_resilience,certifications_and_audits,"SOC2/ISO/FedRAMP/PCI status, gaps, and costs",33
+security_privacy_and_resilience,supply_chain_security,"SBOM, third-party vendor security, and mitigation strategies",8
+regulatory_legal_and_antitrust,antitrust_platform_scrutiny,Antitrust/platform-regulation exposure and business model risk,74
+regulatory_legal_and_antitrust,ai_regulation_compliance,"AI-specific regulation (safety, transparency) and compliance cost",3
+regulatory_legal_and_antitrust,privacy_enforcement_risk,GDPR/CCPA enforcement exposure and risk management,131
+regulatory_legal_and_antitrust,ip_litigation_patents,"Patent posture, IP litigation risk, and royalty/licensing deps",687
+regulatory_legal_and_antitrust,cross_border_data_trade,Cross-border data transfer rules and product/regional impact,60
+data_moat_and_ecosystem_gravity,data_rights_access,"Proprietary data access, customer data rights, training constraints",13
+data_moat_and_ecosystem_gravity,developer_adoption_metrics,"API usage, SDK adoption, and developer community growth",47
+data_moat_and_ecosystem_gravity,integration_density,Integration breadth/depth and its role in retention/expansion,75
+data_moat_and_ecosystem_gravity,ecosystem_revenue_shares,"Rev-share, fees, partner incentives, and tradeoffs",17
+data_moat_and_ecosystem_gravity,data_feedback_loops,Telemetry/usage loops that improve model/product over time,23
+financial_quality_and_balance_sheet,liquidity_and_runway,"Cash, revolver, and downside runway under stress",2711
+financial_quality_and_balance_sheet,debt_maturity_interest_sensitivity,"Debt maturities, refinancing risk, and rate sensitivity",1426
+financial_quality_and_balance_sheet,stock_based_comp_dilution,"SBC trends, dilution, and buyback offset",516
+financial_quality_and_balance_sheet,cash_conversion_quality,"CFO vs. NI, collections quality, and payment term changes",349
+financial_quality_and_balance_sheet,contingent_liabilities,"Legal, tax, warranty, and restructuring contingencies",1797
+management_quality_and_incentives,kpi_selection_and_changes,ARR/NRR/usage/backlog definitions and metric definition changes,323
+management_quality_and_incentives,guidance_philosophy,Management guidance conservatism vs. optimism language,233
+management_quality_and_incentives,incentive_alignment,Executive comp structure (growth vs. margin vs. FCF targets),19
+management_quality_and_incentives,governance_risk_controls,"Internal controls, material weaknesses, and remediation",237
+management_quality_and_incentives,execution_track_record,"Delivery vs. prior commitments on products, integrations, costs",334

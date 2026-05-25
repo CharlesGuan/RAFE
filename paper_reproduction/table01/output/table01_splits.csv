@@ -1,0 +1,6 @@
+Split,Period,Computed,Paper,Match,Role
+Train,2015–May 2021,7232,7232,True,SFT; DPO
+Val (core),May 2021–May 2023,2280,2280,True,Hyperparameter tuning
+Val (ext),Jun–Dec 2023,617,617,True,GPT baseline only
+Val (total),May 2021–Dec 2023,2897,2897,True,Tuning + GPT baseline
+Test,Jan 2024–Jun 2025,1458,1458,True,Backtest
