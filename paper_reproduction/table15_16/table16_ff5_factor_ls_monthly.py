@@ -1,5 +1,5 @@
 """
-Table 13 (tab:ff5_monthly) — FF5-adjusted annualised alpha (%) for per-factor
+Table 16 (tab:ff5_monthly) — FF5-adjusted annualised alpha (%) for per-factor
 Pos-Neg L/S spread, monthly rebalancing (24 periods, Jan 2024 – Jan 2026).
 
 Regression:  r_t = alpha + beta_MKT*MKT-RF + ... + eps_t
@@ -259,7 +259,7 @@ def main():
 
     # Print
     print("\n" + "=" * 130)
-    print("Table 13: FF5 Factor-Level L/S Alpha — Monthly Rebalancing")
+    print("Table 16: FF5 Factor-Level L/S Alpha — Monthly Rebalancing")
     print("=" * 130)
     hdr = f"{'Factor':<28}"
     for m in MODEL_ORDER:
@@ -298,7 +298,7 @@ def main():
                 "n":     r["n"]     if r else 0,
             })
     df_out = pd.DataFrame(rows_out)
-    csv_path = OUTPUT_DIR_LOCAL / "table13_ff5_factor_ls_monthly.csv"
+    csv_path = OUTPUT_DIR_LOCAL / "table16_ff5_factor_ls_monthly.csv"
     df_out.to_csv(csv_path, index=False)
     print(f"\nSaved: {csv_path}")
     return results

@@ -1,5 +1,5 @@
 """
-Table 16 (Appendix F, tab:taxonomy) — Full factor taxonomy.
+Table 19 (Appendix F, tab:taxonomy) — Full factor taxonomy.
 
 Counts TASK12 extraction records with a non-empty original_quote across
 all 2,230 filings from 62 S&P 500 IT-sector tickers (January 2015 – June 2025).
@@ -11,7 +11,7 @@ Evidence was extracted from 62 tickers.  The 13 not used in experiments
 are excluded from model evaluation because their sentiment scoring step was
 never completed — either the job was never run, produced empty outputs, or
 stopped before reaching the 2024–2025 test window — leaving them with no
-usable labels in the evaluation period.  Table 16 covers all 62 tickers
+usable labels in the evaluation period.  Table 19 covers all 62 tickers
 (grand total = 24,856 records, 2,230 filings).
 
 Verified: 2026-05-18
@@ -28,8 +28,14 @@ import pandas as pd
 # Paths
 # ---------------------------------------------------------------------------
 _HERE = Path(__file__).resolve().parent
-_REPO = _HERE.parents[1]
-EXTRACT_DIR = _REPO / "data" / "Extract"
+_REPRODUCE_ROOT = _HERE.parent
+_LEGACY_DATA_DIR = _REPRODUCE_ROOT.parent / "data"
+_PACKAGE_DATA_DIR = _REPRODUCE_ROOT / "data"
+_ENV_DATA_DIR = os.getenv("RAFE_DATA_DIR")
+DATA_DIR = Path(_ENV_DATA_DIR) if _ENV_DATA_DIR else (
+    _PACKAGE_DATA_DIR if _PACKAGE_DATA_DIR.exists() else _LEGACY_DATA_DIR
+)
+EXTRACT_DIR = DATA_DIR / "Extract"
 OUTPUT_DIR = _HERE / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -200,7 +206,7 @@ def main():
 
     grand_total = df["N"].sum()
     print("=" * 100)
-    print("Table 16: Full Factor Taxonomy")
+    print("Table 19: Full Factor Taxonomy")
     print(f"  {n_tickers} tickers  |  {n_filings:,} filings  |  grand total = {grand_total:,} records")
     print("=" * 100)
     for parent, subfactors in TAXONOMY.items():
@@ -214,7 +220,7 @@ def main():
     print(f"Grand total (N)  : {grand_total:,}")
 
     # Save outputs
-    out_full = OUTPUT_DIR / "table16_factor_taxonomy.csv"
+    out_full = OUTPUT_DIR / "table19_factor_taxonomy.csv"
     df.to_csv(out_full, index=False)
 
     summary = (
@@ -222,7 +228,7 @@ def main():
         .agg(Subfactors=("Subfactor", "count"), Total_N=("N", "sum"))
         .reset_index()
     )
-    out_summary = OUTPUT_DIR / "table16_parent_summary.csv"
+    out_summary = OUTPUT_DIR / "table19_parent_summary.csv"
     summary.to_csv(out_summary, index=False)
 
     print(f"\nSaved: {out_full}")

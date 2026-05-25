@@ -1,5 +1,5 @@
 """
-Table 5 (tab:label_dist) — Filing-level majority-vote label distribution.
+Table 7 (tab:label_dist) — Filing-level majority-vote label distribution.
 
 Majority vote rule
 ------------------
@@ -36,21 +36,19 @@ Verified: 2026-05-18
 from __future__ import annotations
 
 import json
-import os
 import sys
 from collections import Counter
 from pathlib import Path
 
 import pandas as pd
-import numpy as np
 
 _HERE = Path(__file__).resolve().parent
 _REPRODUCE_ROOT = _HERE.parent  # parent of this script's folder == repro root
 sys.path.insert(0, str(_REPRODUCE_ROOT))
 from utils import (
-    DATA_DIR, OUTPUT_DIR,
     MODEL_SPECS,
-    load_model_data, majority_vote, coarse,
+    load_model_data, majority_vote,
+    EXTRACT_DIR as EXTRACT_DIR_BASE,
 )
 
 OUTPUT_DIR_LOCAL = _HERE / "output"
@@ -167,7 +165,7 @@ def main():
     mismatches = []
 
     # LM baseline first
-    extract_dir = _REPO / "data" / "Extract"
+    extract_dir = Path(EXTRACT_DIR_BASE)
     print("Processing LM (Loughran-McDonald dictionary)...")
     lm_dist = lm_filing_dist(extract_dir, TEST_START)
     rows.append({"Model": "LM", **lm_dist})
@@ -204,7 +202,7 @@ def main():
 
     print()
     print("=" * 80)
-    print("Table 5: Filing-Level Majority-Vote Label Distribution (Test Period)")
+    print("Table 7: Filing-Level Majority-Vote Label Distribution (Test Period)")
     print("=" * 80)
     print(result.to_string(index=False))
 
@@ -218,7 +216,7 @@ def main():
     else:
         print("All values match paper.")
 
-    out_path = OUTPUT_DIR_LOCAL / "table05_majority_label_dist.csv"
+    out_path = OUTPUT_DIR_LOCAL / "table07_majority_label_dist.csv"
     result.to_csv(out_path, index=False)
     print(f"\nSaved: {out_path}")
 

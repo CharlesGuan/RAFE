@@ -35,11 +35,22 @@ import pandas as pd
 # Paths
 # ---------------------------------------------------------------------------
 _HERE = Path(__file__).resolve().parent
-_REPO = _HERE.parents[1]
+_REPRODUCE_ROOT = _HERE.parent
+_LEGACY_DATA_DIR = _REPRODUCE_ROOT.parent / "data"
+_PACKAGE_DATA_DIR = _REPRODUCE_ROOT / "data"
+_ENV_DATA_DIR = os.getenv("RAFE_DATA_DIR")
+DATA_DIR = Path(_ENV_DATA_DIR) if _ENV_DATA_DIR else (
+    _PACKAGE_DATA_DIR if _PACKAGE_DATA_DIR.exists() else _LEGACY_DATA_DIR
+)
 
-EXTRACT_DIR   = _REPO / "data" / "Extract"
-DPO_TRAIN     = _REPO.parent / "rl-sentiment-shivam" / "reports" / "benchmarks" / "qwen7b_unsloth_dpo" / "dpo_train.jsonl"
-SFT_INF_CSV   = _REPO / "data" / "sft_inf.csv"
+EXTRACT_DIR = DATA_DIR / "Extract"
+DPO_TRAIN_CANDIDATES = [
+    Path(os.getenv("RAFE_DPO_TRAIN")) if os.getenv("RAFE_DPO_TRAIN") else None,
+    DATA_DIR / "dpo_train.jsonl",
+    _LEGACY_DATA_DIR / "dpo_train.jsonl",
+    _REPRODUCE_ROOT.parent / "rl-sentiment-shivam" / "reports" / "benchmarks" / "qwen7b_unsloth_dpo" / "dpo_train.jsonl",
+]
+SFT_INF_CSV = DATA_DIR / "sft_inf.csv"
 
 OUTPUT_DIR = _HERE / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
@@ -69,8 +80,22 @@ def count_train(dpo_train_path: Path) -> int:
     """Count lines in dpo_train.jsonl — each line is one training example."""
     if not dpo_train_path.exists():
         raise FileNotFoundError(f"DPO training file not found: {dpo_train_path}")
-    with open(dpo_train_path) as f:
+    with open(dpo_train_path, encoding="utf-8") as f:
         return sum(1 for _ in f)
+
+
+def resolve_dpo_train_path() -> Path:
+    """Prefer the package-local training manifest, then the historical sibling repo."""
+    for candidate in DPO_TRAIN_CANDIDATES:
+        if candidate is None:
+            continue
+        if candidate.exists():
+            return candidate
+    joined = "\n".join(f"  - {path}" for path in DPO_TRAIN_CANDIDATES)
+    raise FileNotFoundError(
+        "DPO training file not found. Checked:\n"
+        f"{joined}"
+    )
 
 
 def load_task13_records(extract_dir: Path) -> pd.DataFrame:
@@ -116,8 +141,9 @@ def count_test(sft_inf_path: Path) -> int:
 # ---------------------------------------------------------------------------
 
 def main():
-    print(f"Reading training data from: {DPO_TRAIN}")
-    n_train = count_train(DPO_TRAIN)
+    dpo_train_path = resolve_dpo_train_path()
+    print(f"Reading training data from: {dpo_train_path}")
+    n_train = count_train(dpo_train_path)
 
     print(f"Reading TASK13 audits from: {EXTRACT_DIR}")
     df = load_task13_records(EXTRACT_DIR)
@@ -149,13 +175,13 @@ def main():
     print("-" * 70)
     for key, computed in results.items():
         paper_val = PAPER[key]
-        match = "✓" if computed == paper_val else f"✗ (diff {computed - paper_val:+d})"
+        match = "OK" if computed == paper_val else f"DIFF (diff {computed - paper_val:+d})"
         print(fmt.format(key, f"{computed:,}", f"{paper_val:,}", match))
     print("=" * 70)
 
     # Ticker coverage in each split
     train_tickers = set()
-    with open(DPO_TRAIN) as f:
+    with open(dpo_train_path, encoding="utf-8") as f:
         for line in f:
             row = json.loads(line)
             train_tickers.add(row["row_id"].split("_")[0])

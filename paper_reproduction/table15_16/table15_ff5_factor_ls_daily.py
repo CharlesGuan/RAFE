@@ -1,5 +1,5 @@
 """
-Table 12 (tab:ff5_daily) — FF5-adjusted annualised alpha (%) for per-factor
+Table 15 (tab:ff5_daily) — FF5-adjusted annualised alpha (%) for per-factor
 Pos-Neg L/S spread, daily rebalancing (2024-2025).
 
 Regression:  r_t = alpha + beta_MKT*MKT-RF + beta_SMB*SMB + beta_HML*HML
@@ -331,7 +331,7 @@ def main():
 
     # Print table
     print("\n" + "=" * 120)
-    print("Table 12: FF5 Factor-Level L/S Alpha — Daily Rebalancing")
+    print("Table 15: FF5 Factor-Level L/S Alpha — Daily Rebalancing")
     print("=" * 120)
     hdr = f"{'Factor':<28}"
     for m in MODEL_ORDER:
@@ -372,13 +372,13 @@ def main():
                 "n":     r["n"]     if r else 0,
             })
     df_out = pd.DataFrame(rows_out)
-    csv_path = OUTPUT_DIR_LOCAL / "table12_ff5_factor_ls_daily.csv"
+    csv_path = OUTPUT_DIR_LOCAL / "table15_ff5_factor_ls_daily.csv"
     df_out.to_csv(csv_path, index=False)
     print(f"\nSaved: {csv_path}")
 
     # Build LaTeX and save
     latex = build_latex(results)
-    tex_path = OUTPUT_DIR_LOCAL / "table12_ff5_factor_ls_daily.tex"
+    tex_path = OUTPUT_DIR_LOCAL / "table15_ff5_factor_ls_daily.tex"
     tex_path.write_text(latex)
     print(f"LaTeX: {tex_path}")
 

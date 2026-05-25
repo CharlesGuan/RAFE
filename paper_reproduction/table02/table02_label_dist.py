@@ -37,10 +37,14 @@ import pandas as pd
 # Paths
 # ---------------------------------------------------------------------------
 _HERE = Path(__file__).resolve().parent
-_REPO = _HERE.parents[1]
-
-EXTRACT_DIR = _REPO / "data" / "Extract"
-DATA_DIR    = _REPO / "data"
+_REPRODUCE_ROOT = _HERE.parent
+_LEGACY_DATA_DIR = _REPRODUCE_ROOT.parent / "data"
+_PACKAGE_DATA_DIR = _REPRODUCE_ROOT / "data"
+_ENV_DATA_DIR = os.getenv("RAFE_DATA_DIR")
+DATA_DIR = Path(_ENV_DATA_DIR) if _ENV_DATA_DIR else (
+    _PACKAGE_DATA_DIR if _PACKAGE_DATA_DIR.exists() else _LEGACY_DATA_DIR
+)
+EXTRACT_DIR = DATA_DIR / "Extract"
 
 OUTPUT_DIR  = _HERE / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
@@ -215,13 +219,17 @@ def main():
         make_row("Test -- GPT teacher", label_counts(test_gpt["label"])),
     ]
 
+    grpo_ttc_path = DATA_DIR / "grpo_inf_ttc_overwrite.csv"
+    if not grpo_ttc_path.exists():
+        grpo_ttc_path = DATA_DIR / "grpo_inf_ttc.csv"
+
     inf_files = {
         "Test -- SFT":      DATA_DIR / "sft_inf.csv",
         "Test -- DPO":      DATA_DIR / "dpo_inf.csv",
         "Test -- GRPO":     DATA_DIR / "grpo_inf.csv",
         "Test -- SFT_TTC":  DATA_DIR / "sft_inf_ttc.csv",
         "Test -- DPO_TTC":  DATA_DIR / "dpo_inf_ttc.csv",
-        "Test -- GRPO_TTC": _REPRODUCE_ROOT / "data" / "grpo_inf_ttc_overwrite.csv",
+        "Test -- GRPO_TTC": grpo_ttc_path,
     }
     for name, path in inf_files.items():
         labels = load_inference(path)
@@ -265,9 +273,9 @@ def main():
         if mismatches:
             all_match = False
             print(fmt.format(name, str(int(row["Total"])), str(paper_vals["Total"]),
-                             "✗ " + ", ".join(mismatches)))
+                             "DIFF " + ", ".join(mismatches)))
         else:
-            print(fmt.format(name, str(int(row["Total"])), str(paper_vals["Total"]), "✓"))
+            print(fmt.format(name, str(int(row["Total"])), str(paper_vals["Total"]), "OK"))
 
     print()
     print("All match:" if all_match else "Discrepancies found — review above.")

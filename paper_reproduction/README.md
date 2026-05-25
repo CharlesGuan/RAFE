@@ -7,9 +7,10 @@ outputs, and price panel). One folder per table (or table pair).
 ## Quick start
 
 1. **Set up data** — see [`DATA.md`](DATA.md) for the expected layout of
-   `data/Extract/` (TASK12/TASK13 JSON tree), `data/*_inf*.csv` (model
-   inference outputs), `data/daily_prices_2015_2026.csv`, and the Fama-French
-   factor files (auto-downloaded by FF5 scripts).
+   `paper_reproduction/data/`, including `Extract/` (TASK12/TASK13 JSON tree),
+   `dpo_train.jsonl` (for Table 1), `*_inf*.csv` model inference outputs,
+   `daily_prices_2015_2026.csv`, and the Fama-French factor files
+   (auto-downloaded by FF5 scripts).
 2. **Install dependencies**:
    ```bash
    pip install pandas numpy scipy statsmodels matplotlib pysentiment2 pandas_datareader
@@ -19,6 +20,10 @@ outputs, and price panel). One folder per table (or table pair).
    cd paper_reproduction
    python3 tableXX/tableXX_*.py
    ```
+
+If your data already lives outside `paper_reproduction/data/`, set
+`RAFE_DATA_DIR` to that directory before running scripts. Table 1 also accepts
+`RAFE_DPO_TRAIN` to point directly at `dpo_train.jsonl`.
 
 Output CSVs land in `tableXX/output/`.
 

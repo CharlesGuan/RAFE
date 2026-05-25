@@ -12,6 +12,7 @@ data/
 │   │   └── ...
 │   ├── MSFT/
 │   └── ... (62 ticker subdirs total for full taxonomy; 49 with complete Stage 2)
+├── dpo_train.jsonl                       ← DPO/SFT training split manifest for Table 1
 ├── daily_prices_2015_2026.csv            ← adjusted-close panel, wide format
 │                                           (rows=dates, cols=tickers)
 ├── baseline_test_predictions.csv         ← GPT teacher test-period predictions
@@ -30,7 +31,12 @@ dataset for the RAFE project. See the main repo README for the dataset
 download command.
 
 For local testing, you can also place model inference CSVs anywhere and
-update the paths in `utils.py` (`DATA_DIR`).
+update the paths in `utils.py` (`DATA_DIR`). `table01_splits.py` first looks
+for `paper_reproduction/data/dpo_train.jsonl` and falls back to the legacy
+`../rl-sentiment-shivam/.../dpo_train.jsonl` path if it exists.
+
+As a lightweight override, you can set `RAFE_DATA_DIR` to an existing data
+directory and `RAFE_DPO_TRAIN` to a specific training manifest path.
 
 ## Fama-French factor data
 

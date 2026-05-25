@@ -1,5 +1,5 @@
 """
-Table 9 (tab:cohort_majority_monthly) — 3-cohort filing-level majority-vote
+Table 10 (tab:cohort_majority_monthly) — 3-cohort filing-level majority-vote
 performance, monthly rebalancing (24 periods, Jan 2024 – Jan 2026).
 
 Majority vote rule
@@ -398,7 +398,7 @@ def main():
            f"{'Exc%':>7}  {'Vol%':>6}  {'MDD%':>7}  {'IC':>7}  {'AvgN':>6}")
     sep = "-" * len(hdr)
     print(); print("=" * len(hdr))
-    print("Table 9: Filing-Level Majority-Vote Cohorts — Monthly Rebalancing")
+    print("Table 10: Filing-Level Majority-Vote Cohorts — Monthly Rebalancing")
     print("=" * len(hdr)); print(hdr); print(sep)
 
     rows_out  = []
@@ -486,7 +486,7 @@ def main():
             })
 
     result = pd.DataFrame(rows_out)
-    out_path = OUTPUT_DIR_LOCAL / "table08_majority_cohort_monthly.csv"
+    out_path = OUTPUT_DIR_LOCAL / "table10_majority_cohort_monthly.csv"
     result.to_csv(out_path, index=False)
     print(f"\nSaved: {out_path}")
 

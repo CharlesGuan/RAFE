@@ -1,5 +1,5 @@
 """
-Table 8 (tab:cohort_majority) — 3-cohort filing-level majority-vote performance,
+Table 9 (tab:cohort_majority) — 3-cohort filing-level majority-vote performance,
 daily rebalancing (t+1 entry, 2024--2025).
 
 Majority vote rule
@@ -393,7 +393,7 @@ def main():
     sep = "-" * len(hdr)
     print()
     print("=" * len(hdr))
-    print("Table 8: Filing-Level Majority-Vote Cohorts — Daily Rebalancing")
+    print("Table 9: Filing-Level Majority-Vote Cohorts — Daily Rebalancing")
     print("=" * len(hdr))
     print(hdr)
     print(sep)
@@ -516,7 +516,7 @@ def main():
         })
 
     result = pd.DataFrame(rows_out)
-    out_path = OUTPUT_DIR_LOCAL / "table07_majority_cohort_daily.csv"
+    out_path = OUTPUT_DIR_LOCAL / "table09_majority_cohort_daily.csv"
     result.to_csv(out_path, index=False)
     print(f"\nSaved: {out_path}")
 

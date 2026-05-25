@@ -1,5 +1,5 @@
 """
-Table 10 (tab:cohort_ridge) — 3-cohort filing-level majority-vote performance,
+Table 12 (tab:cohort_ridge) — 3-cohort filing-level majority-vote performance,
 restricted to Ridge-selected subfactors per ticker, daily rebalancing (2024-2025).
 
 Ridge selection
@@ -377,25 +377,6 @@ def build_twostep_mv(fp: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def load_or_compute_ridge_per_parent(price_wide, trading_days):
-    """Select best subfactor per (ticker, parent_factor) using GPT Teacher train+val."""
-    if RIDGE_PER_PARENT_CACHE.exists():
-        print(f"Loading cached per-parent ridge weights from {RIDGE_PER_PARENT_CACHE}")
-        return pd.read_csv(RIDGE_PER_PARENT_CACHE)
-
-    print("Computing GPT Teacher train+val per-parent Spearman weights...")
-    gpt_spec = next(s for s in MODEL_SPECS if s[0] == "GPT Teacher")
-    fp_trainval = load_model_data(gpt_spec, TRAIN_START, VAL_END)
-    if fp_trainval.empty:
-        raise RuntimeError("GPT Teacher has no train+val data.")
-    w = compute_ridge_weights_per_parent(fp_trainval, price_wide, trading_days, "GPT Teacher")
-    print(f"  Selected subfactors for {w['ticker'].nunique()} tickers, "
-          f"{len(w)} (ticker, parent) pairs.")
-    w.to_csv(RIDGE_PER_PARENT_CACHE, index=False)
-    print(f"Per-parent ridge weights saved to {RIDGE_PER_PARENT_CACHE}")
-    return w
-
-
 def apply_ridge_filter_per_parent(fp: pd.DataFrame,
                                    ridge_per_parent: pd.DataFrame) -> pd.DataFrame:
     """Keep only the IC-selected subfactor per (ticker, parent_factor)."""
@@ -587,7 +568,7 @@ def main():
     def _f(v, fmt="+.2f"): return f"{v:{fmt}}" if not pd.isna(v) else "---"
 
     print(); print("=" * W)
-    print("TABLE 10 — IC-Selected, Daily Rebalancing (Jan 2024–Jun 2025)")
+    print("TABLE 12 — IC-Selected, Daily Rebalancing (Jan 2024–Jun 2025)")
     print(f"  {'Model':<12} {'Cohort':<6} "
           f"{'--- ONE-STEP (IC top-3 subfactors/ticker, direct MV) ---':^55}  "
           f"{'--- TWO-STEP (IC top-3 parents/ticker, all-subfactor 2-step MV) ---':^55}  "
@@ -639,7 +620,7 @@ def main():
         print("-" * W)
     print("=" * W)
 
-    out_path = OUTPUT_DIR_LOCAL / "table10_ridge_cohort_daily.csv"
+    out_path = OUTPUT_DIR_LOCAL / "table12_ic_cohort_daily.csv"
     pd.DataFrame(rows_out).to_csv(out_path, index=False)
     print(f"\nSaved: {out_path}")
 

@@ -13,8 +13,8 @@ L/S   : actual Pos-minus-Neg spread series (one time series, not combined varian
 FF5   : downloaded live from Ken French data library.
 HAC SEs: lag=21 (daily), lag=1 (monthly). RF=0 for L/S; RF subtracted for cohorts.
 
-IC caches: table10_11/output/ic_weights_top3.csv
-           table10_11/output/ic_weights_top3_parents.csv
+IC caches: table12_13/output/ic_weights_top3.csv
+           table12_13/output/ic_weights_top3_parents.csv
 
 Verified: 2026-05-18
 """
@@ -49,8 +49,8 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 EXTRACT_DIR = Path(EXTRACT_DIR_BASE)
 
-IC_TOPK_CACHE       = _TABLE_REP / "table10_11" / "output" / "ic_weights_top3.csv"
-IC_TOP_PARENTS_CACHE = _TABLE_REP / "table10_11" / "output" / "ic_weights_top3_parents.csv"
+IC_TOPK_CACHE = _REPRODUCE_ROOT / "table12_13" / "output" / "ic_weights_top3.csv"
+IC_TOP_PARENTS_CACHE = _REPRODUCE_ROOT / "table12_13" / "output" / "ic_weights_top3_parents.csv"
 
 ORDINAL = {"very_negative": -2, "negative": -1, "neutral": 0,
            "positive": 1, "very_positive": 2}
@@ -421,7 +421,7 @@ def main():
         os.path.join(DATA_DIR, "daily_prices_2015_2026.csv"))
 
     if not IC_TOPK_CACHE.exists() or not IC_TOP_PARENTS_CACHE.exists():
-        raise FileNotFoundError("IC caches not found. Run table10_ridge_cohort_daily.py first.")
+        raise FileNotFoundError("IC caches not found. Run table12_ic_cohort_daily.py first.")
     ic_topk        = pd.read_csv(IC_TOPK_CACHE)
     ic_top_parents = pd.read_csv(IC_TOP_PARENTS_CACHE)
     print(f"IC top-3 subfactors: {ic_topk['ticker'].nunique()} tickers")
@@ -446,7 +446,8 @@ def main():
         print(f"Processing {name}...")
         fp_all = load_model_data(spec, TEST_START_D, TEST_END_M)
         if fp_all.empty:
-            print(f"  No data"); continue
+            print("  No data")
+            continue
         fp_1 = build_mv_fp(apply_ic_filter_topk(fp_all, ic_topk))
         fp_2 = build_twostep_mv(apply_ic_filter_top_parents(fp_all, ic_top_parents))
         one_d[name], one_m[name] = process_model(fp_1, price_wide, trading_days, ff5_d, ff5_m)
@@ -464,10 +465,10 @@ def main():
 
     models = [m for m in MODEL_ORDER if m in one_d]
 
-    print("\n=== TABLE 14 — IC-Selected FF5 Cohorts, DAILY ===")
+    print("\n=== TABLE 17 — IC-Selected FF5 Cohorts, DAILY ===")
     print_table("ONE-STEP (IC top-3 subfactors/ticker, direct MV)", one_d, models)
     print_table("TWO-STEP (IC top-3 parents/ticker, 2-step MV)",    two_d, models)
-    print("\n=== TABLE 15 — IC-Selected FF5 Cohorts, MONTHLY ===")
+    print("\n=== TABLE 18 — IC-Selected FF5 Cohorts, MONTHLY ===")
     print_table("ONE-STEP (IC top-3 subfactors/ticker, direct MV)", one_m, models)
     print_table("TWO-STEP (IC top-3 parents/ticker, 2-step MV)",    two_m, models)
 
@@ -488,7 +489,7 @@ def main():
                     "b_mkt": r.get("b_mkt", np.nan),
                     "n":     r.get("n",     0),
                 })
-    csv_path = OUTPUT_DIR / "table14_15_ff5_ic_cohort.csv"
+    csv_path = OUTPUT_DIR / "table17_18_ff5_ic_cohort.csv"
     pd.DataFrame(rows).to_csv(csv_path, index=False)
     print(f"\nSaved: {csv_path}")
 

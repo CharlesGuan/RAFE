@@ -1,14 +1,14 @@
 """
-Table 11 (tab:cohort_ridge_monthly) — 3-cohort filing-level majority-vote
+Table 13 (tab:cohort_ridge_monthly) — 3-cohort filing-level majority-vote
 performance, restricted to Ridge-selected subfactors per ticker,
 monthly rebalancing (24 periods, Jan 2024 – Jan 2026).
 
-Same Ridge selection and majority-vote logic as Table 10 (daily).
-Uses cached ridge_weights_all.csv from the Table 10 run.
+Same IC-selection and majority-vote logic as Table 12 (daily).
+Uses cached IC top-K files from the Table 12 run.
 
 Portfolio construction
 ----------------------
-- Buy-and-hold between monthly rebalancing periods (same as Table 9).
+- Buy-and-hold between monthly rebalancing periods (same as Table 10).
 - L/S Sharpe: actual Pos-Neg monthly spread series (RF=0), with IC and AvgN.
 
 Sources
@@ -290,13 +290,13 @@ def main():
 
     if not IC_TOPK_CACHE.exists():
         raise FileNotFoundError(f"IC top-K cache not found: {IC_TOPK_CACHE}\n"
-                                "Run table10_ridge_cohort_daily.py first.")
+                                "Run table12_ic_cohort_daily.py first.")
     print(f"Loading IC top-K weights from {IC_TOPK_CACHE}")
     ic_topk = pd.read_csv(IC_TOPK_CACHE)
 
     if not IC_TOP_PARENTS_CACHE.exists():
         raise FileNotFoundError(f"IC top-parents cache not found: {IC_TOP_PARENTS_CACHE}\n"
-                                "Run table10_ridge_cohort_daily.py first.")
+                                "Run table12_ic_cohort_daily.py first.")
     print(f"Loading IC top-parents weights from {IC_TOP_PARENTS_CACHE}")
     ic_top_parents = pd.read_csv(IC_TOP_PARENTS_CACHE)
 
@@ -350,7 +350,7 @@ def main():
     def _f(v, fmt="+.2f"): return f"{v:{fmt}}" if not pd.isna(v) else "---"
 
     print(); print("=" * W)
-    print("TABLE 11 — IC-Selected, Monthly Rebalancing (Jan 2024–Jun 2025)")
+    print("TABLE 13 — IC-Selected, Monthly Rebalancing (Jan 2024–Jun 2025)")
     print(f"  {'Model':<12} {'Cohort':<6} "
           f"{'--- ONE-STEP (IC top-3 subfactors/ticker, direct MV) ---':^55}  "
           f"{'--- TWO-STEP (IC top-3 parents/ticker, all-subfactor 2-step MV) ---':^55}  "
@@ -402,7 +402,7 @@ def main():
         print("-" * W)
     print("=" * W)
 
-    out_path = OUTPUT_DIR_LOCAL / "table11_ridge_cohort_monthly.csv"
+    out_path = OUTPUT_DIR_LOCAL / "table13_ic_cohort_monthly.csv"
     pd.DataFrame(rows_out).to_csv(out_path, index=False)
     print(f"\nSaved: {out_path}")
 

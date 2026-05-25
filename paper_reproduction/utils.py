@@ -17,9 +17,15 @@ from scipy import stats
 # Path constants (relative to this file's location)
 # ---------------------------------------------------------------------------
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_REPO = os.path.dirname(_HERE)
-DATA_DIR = os.path.join(_HERE, "data")
-EXTRACT_DIR = os.path.join(_REPO, "data", "Extract")
+_LEGACY_DATA_DIR = os.path.join(os.path.dirname(_HERE), "data")
+_PACKAGE_DATA_DIR = os.path.join(_HERE, "data")
+_ENV_DATA_DIR = os.getenv("RAFE_DATA_DIR")
+DATA_DIR = (
+    _ENV_DATA_DIR
+    if _ENV_DATA_DIR
+    else (_PACKAGE_DATA_DIR if os.path.isdir(_PACKAGE_DATA_DIR) else _LEGACY_DATA_DIR)
+)
+EXTRACT_DIR = os.path.join(DATA_DIR, "Extract")
 OUTPUT_DIR = os.path.join(_HERE, "output")
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -904,4 +910,8 @@ def load_model_data(model_spec: tuple, test_start: str = "2024-01-01", test_end:
         return load_gpt_teacher(extract_dir, start=test_start, end=test_end)
     else:
         path = os.path.join(DATA_DIR, filename)
+        if not os.path.exists(path) and filename == "grpo_inf_ttc_overwrite.csv":
+            fallback = os.path.join(DATA_DIR, "grpo_inf_ttc.csv")
+            if os.path.exists(fallback):
+                path = fallback
         return load_inference_csv(path, use_votes=use_votes)
